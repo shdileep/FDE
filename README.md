@@ -9,7 +9,7 @@ Shubh AI combines a web-based Candidate & Enterprise portal experience with **Ta
 ## Final Link
 
 - **GitHub Repository:** [https://github.com/shdileep/FDE](https://github.com/shdileep/FDE)
-- **Live Deployment:** _Not yet deployed in repo config — add your Vercel / Streamlit Cloud URL here once published._
+- **Live Streaming Link:** [https://fde-git-main-dileepgalla200056-2496s-projects.vercel.app/index.html](https://fde-git-main-dileepgalla200056-2496s-projects.vercel.app/index.html)
 - **Local App Entry:** Run `npm start` (or `streamlit run talentmatch-ai/app.py`) for the screening workspace, and serve the root HTML portals (`index.html`) for the web interface.
 
 ---

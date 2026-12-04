@@ -5,7 +5,11 @@ from services.jd_parser import ParsedJD
 from services.openai_service import generate_ai_insights
 from services.question_generator import build_screening_questions
 from services.resume_parser import ParsedResume, parse_resume_file
-from services.scoring_engine import calculate_match_score
+from services.scoring_engine import (
+    build_hire_decision_fallback,
+    build_ten_rubrics_fallback,
+    calculate_match_score,
+)
 from services.skill_matcher import match_skills
 from services.summary_generator import build_five_line_summary
 
@@ -52,6 +56,29 @@ def evaluate_resume_against_jd(
     questions = build_screening_questions(resume, jd, match_result, ai_result)
     summary_lines = build_five_line_summary(candidate_name, jd, match_result, score, ai_result)
     ai_explanation = ai_result.alignment_explanation if ai_result else score.explanation
+
+    if ai_result and getattr(ai_result, "ten_rubrics", None):
+        ten_rubric_rows = [
+            {
+                "criterion": r.rubric_name,
+                "weight": "10%",
+                "score": f"{max(0, min(100, r.score_percentage))}%",
+                "score_num": float(max(0, min(100, r.score_percentage))),
+                "fit_level": r.fit_level,
+                "evidence": r.feedback,
+                "explanation": r.feedback,
+            }
+            for r in ai_result.ten_rubrics
+        ]
+        hire_decision = "Hire" if ai_result.hire_decision.strip().lower().startswith("hire") else "No Hire"
+        hire_feedback = ai_result.hire_feedback.strip()
+    else:
+        ten_rubric_rows = build_ten_rubrics_fallback(resume, jd, match_result, score, credibility)
+        hire_decision, hire_feedback = build_hire_decision_fallback(score, match_result)
+
+    credibility["hire_decision"] = hire_decision
+    credibility["hire_feedback"] = hire_feedback
+    recommendation_text = f"{hire_decision} — {hire_feedback}"
 
     record: Dict[str, Any] = {
         "candidate_name": candidate_name,
@@ -113,11 +140,11 @@ def evaluate_resume_against_jd(
         ],
         "experience_alignment": score.experience_alignment,
         "project_relevance": score.project_relevance,
-        "rubric": score.rubric,
+        "rubric": ten_rubric_rows,
         "credibility": credibility,
         "strengths": score.strengths,
         "gaps": score.gaps,
-        "recommendation": score.recommendation,
+        "recommendation": recommendation_text,
         "questions": questions,
         "summary_lines": summary_lines,
         "weights": score.effective_weights,

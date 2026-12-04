@@ -28,7 +28,7 @@ def render_candidates() -> None:
 
     analyses = list_candidate_analyses()
     if not analyses:
-        st.info("No candidates analyzed yet. Run your first screening in **Bulk Screening**.")
+        st.info("No candidate history yet. Upload a resume and JD in **Resume Checker** to screen your first candidate.")
         return
 
     f1, f2, f3, f4, f5 = st.columns([1.4, 1, 1, 0.9, 1])
@@ -71,17 +71,20 @@ def render_candidates() -> None:
         st.warning("No candidates match the selected filters.")
         return
 
-    # Summary Table
+    # Automatic Candidate History Table
+    st.subheader("Candidate Automatic History")
     table_df = pd.DataFrame(
         [
             {
                 "ID": a["id"],
-                "Candidate": a["candidate_name"],
+                "Candidate Profile": a["candidate_name"],
                 "Email": a.get("candidate_email") or "—",
-                "Phone": a.get("candidate_phone") or "—",
-                "Job Role": a["target_role"],
-                "Match Score": float(a["overall_score"]),
+                "Role (from JD)": a["target_role"],
+                "Fit %": float(a["overall_score"]),
+                "Hire / No-Hire": a.get("credibility", {}).get("hire_decision", "—"),
+                "Missing Skills": ", ".join(ms["skill"] for ms in a.get("missing_skills", [])) or "None",
                 "Status": a.get("screening_status", "Review Required"),
+                "Screened At": a.get("created_at", "")[:16],
             }
             for a in filtered
         ]
@@ -93,8 +96,8 @@ def render_candidates() -> None:
         on_select="rerun",
         selection_mode="single-row",
         column_config={
-            "Match Score": st.column_config.ProgressColumn(
-                "Match Score",
+            "Fit %": st.column_config.ProgressColumn(
+                "Fit %",
                 format="%.1f%%",
                 min_value=0,
                 max_value=100,

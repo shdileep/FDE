@@ -346,6 +346,13 @@
 <span class="material-symbols-outlined text-[20px]">settings</span>
 <span>Settings</span>
 </button>
+<button class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-950 hover:bg-slate-50 cursor-pointer" id="nav-streamlit" onclick="switchTab('streamlit')">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">stream</span>
+<span>Live Streamlit App</span>
+</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live Stream"></span>
+</button>
 </nav>
 </div>
 <!-- Candidate Mini-Card Footer with Tap-to-Logout Popup -->
@@ -580,397 +587,123 @@
 <!-- TAB: SCHEDULE INTERVIEW SECTION (#view-schedule) — FLOATING CARD FLOW -->
 <!-- ===================================================================== -->
 <section class="space-y-6 hidden" id="view-schedule">
-
-  <!-- Outer Floating Card Container -->
-  <div class="max-w-3xl mx-auto py-2">
-    <div class="rounded-3xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl shadow-[0_18px_44px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden relative transition-all" id="scheduleCardContainer">
-      
-      <!-- Card Header with Steps & Progress -->
-      <div class="bg-gradient-to-b from-slate-50/80 to-white px-6 sm:px-9 pt-7 pb-5 border-b border-slate-100">
-        <div class="flex items-center justify-between gap-4 mb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="px-3 py-1 rounded-full bg-slate-950 text-white font-headline text-xs font-bold tracking-tight shadow-2xs" id="scheduleStepBadge">Step 1 of 5</span>
-            <span class="text-xs font-headline font-bold text-slate-500 uppercase tracking-wide" id="scheduleStepCategory">Preparation</span>
-          </div>
-          <!-- Step Breadcrumbs / Indicators -->
-          <div class="flex items-center gap-1.5" id="stepDotsContainer">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-900 transition-all step-dot" id="dot-1"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200 transition-all step-dot" id="dot-2"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200 transition-all step-dot" id="dot-3"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200 transition-all step-dot" id="dot-4"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200 transition-all step-dot" id="dot-5"></span>
-          </div>
-        </div>
-
-        <h2 class="font-headline font-bold text-xl sm:text-2xl text-slate-950 tracking-tight" id="scheduleStepTitle">Upload Your Resume</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1" id="scheduleStepSubtitle">Resume upload is mandatory to calibrate your AI simulation questions.</p>
-
-        <!-- Progress Bar -->
-        <div class="w-full h-1.5 bg-slate-100 rounded-full mt-4 overflow-hidden">
-          <div id="scheduleProgressBar" class="h-full bg-slate-900 transition-all duration-400 rounded-full" style="width: 20%;"></div>
+  <div class="max-w-4xl mx-auto py-2 space-y-6">
+    <!-- Resume Matcher Card -->
+    <div class="rounded-3xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl shadow-[0_18px_44px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+      <div class="bg-gradient-to-b from-slate-50/80 to-white px-6 sm:px-8 pt-6 pb-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-slate-950 text-white font-headline text-[11px] font-bold tracking-tight">AI Resume Screening</span>
+          <h2 class="font-headline font-bold text-xl sm:text-2xl text-slate-950 tracking-tight mt-2">Screen Candidate Resume vs. Job Description</h2>
+          <p class="text-xs text-slate-500 mt-1">Upload a PDF or text resume and paste a JD to compute an honest match score, skill gaps, and screening questions. Results are saved automatically to Candidates &amp; History.</p>
         </div>
       </div>
 
-      <!-- Card Body: Step Screens -->
-      <div class="p-6 sm:p-9">
-        
-        <!-- STEP 1: UPLOAD RESUME -->
-        <div id="step-screen-1" class="schedule-step-screen space-y-6">
-          <div id="step1UploadDropzone" class="border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-2xl p-8 sm:p-10 text-center bg-slate-50/50 hover:bg-slate-50 transition-all cursor-pointer space-y-4" onclick="document.getElementById('scheduleResumeFileInput').click()">
-            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-sm">
-              <span class="material-symbols-outlined text-2xl">cloud_upload</span>
-            </div>
-            <div class="space-y-1">
-              <h4 class="font-headline font-bold text-base text-slate-950">Click to Browse or Drag &amp; Drop Resume</h4>
-              <p class="text-xs text-slate-500">Supports PDF, DOCX, TXT (Maximum file size: 15 MB)</p>
-            </div>
-            <button type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-950 font-semibold text-xs inline-flex items-center gap-2 shadow-2xs">
-              <span class="material-symbols-outlined text-[16px]">attach_file</span>
-              Browse Document
-            </button>
-            <input type="file" id="scheduleResumeFileInput" class="hidden" accept=".pdf,.docx,.txt" onchange="handleScheduleResumeUpload(event)">
-          </div>
-
-          <!-- Uploaded Resume Status Card (Shown when file is present) -->
-          <div id="step1UploadedSuccess" class="hidden p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-xl">description</span>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-headline font-bold text-xs sm:text-sm text-slate-900" id="step1FileName">Resume.pdf</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-sans font-semibold bg-emerald-100 text-emerald-800">UPLOADED</span>
-                </div>
-                <p class="text-[11px] text-slate-500 font-sans mt-0.5" id="step1FileMeta">Ready for interview calibration</p>
-              </div>
-            </div>
-            <button type="button" onclick="document.getElementById('scheduleResumeFileInput').click()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition-colors">
-              Change
-            </button>
-          </div>
-        </div>
-
-        <!-- STEP 2: COMPANY & APPLYING ROLE  -->
-        <div id="step-screen-2" class="schedule-step-screen hidden space-y-6">
-          <!-- Current Organization -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
-            <label class="block font-headline font-bold text-xs sm:text-sm text-slate-900">
-              Current Organization / Company Name <span class="text-rose-500">*</span>
-            </label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3.5 top-3 text-[18px] text-slate-400">apartment</span>
-              <input type="text" id="scheduleOrgInput" oninput="validateStep2()" placeholder="e.g. Google, Databricks, Stripe, Stealth Startup..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:border-slate-950 transition-all">
-            </div>
-            <p class="text-[11px] text-slate-400">Enter your current employer, freelance status, or university.</p>
+            <label class="block font-headline font-bold text-xs text-slate-900" for="matcherCandidateName">Candidate Name <span class="text-slate-400 font-normal">(auto-detected if blank)</span></label>
+            <input id="matcherCandidateName" type="text" placeholder="e.g. Priya Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950">
           </div>
-
-          <!-- Searchable Applying Role  -->
-          <div class="space-y-2">
-            <label class="block font-headline font-bold text-xs sm:text-sm text-slate-900">
-              Target Applying Role <span class="text-rose-500">*</span>
-            </label>
-            
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3.5 top-3 text-[18px] text-slate-400">search</span>
-              <input type="text" id="scheduleRoleSearchInput" oninput="filterScheduleRoles()" onkeydown="handleRoleSearchKeyDown(event)" placeholder="Search target role (e.g. Full Stack AI Engineer, ML Engineer, Product Manager...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:border-slate-950 transition-all">
-            </div>
-
-            <!-- Selected Role Confirmation Badge -->
-            <div id="selectedRoleBadgeContainer" class="hidden pt-1">
-              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">
-                <span class="material-symbols-outlined text-[15px] text-emerald-400">check_circle</span>
-                <span id="selectedRoleText">Selected Role</span>
-                <button type="button" onclick="clearSelectedRole()" class="text-slate-400 hover:text-white ml-1 cursor-pointer">
-                  <span class="material-symbols-outlined text-[14px]">close</span>
-                </button>
-              </span>
-            </div>
-
-            <!-- Search Dropdown with Role Categories -->
-            <div id="rolesDropdownList" class="hidden max-h-60 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl p-1.5 space-y-0.5 text-xs z-20">
-              <!-- Rendered via JavaScript on Search -->
-            </div>
-
-            <!-- Popular Quick Selection Roles -->
-            <div class="pt-2 space-y-2">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Popular Roles</span>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="selectScheduleRole('Full Stack AI Engineer')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Full Stack AI Engineer</button>
-                <button type="button" onclick="selectScheduleRole('Machine Learning Engineer')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Machine Learning Engineer</button>
-                <button type="button" onclick="selectScheduleRole('Backend Engineer')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Backend Engineer</button>
-                <button type="button" onclick="selectScheduleRole('Frontend Developer')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Frontend Developer</button>
-                <button type="button" onclick="selectScheduleRole('Data Scientist')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Data Scientist</button>
-                <button type="button" onclick="selectScheduleRole('DevOps / SRE')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">DevOps / SRE</button>
-                <button type="button" onclick="selectScheduleRole('Product Manager')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Product Manager</button>
-                <button type="button" onclick="selectScheduleRole('Cybersecurity Engineer')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer">Cybersecurity Engineer</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 3: JOB DESCRIPTION (JD) -->
-        <div id="step-screen-3" class="schedule-step-screen hidden space-y-5">
           <div class="space-y-1.5">
+            <label class="block font-headline font-bold text-xs text-slate-900" for="matcherTargetRole">Target Role <span class="text-rose-500">*</span></label>
+            <input id="matcherTargetRole" type="text" placeholder="e.g. Senior Full-Stack Engineer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <label class="block font-headline font-bold text-xs sm:text-sm text-slate-900">
-                Job Description (JD) <span class="text-rose-500">*</span>
-              </label>
-              <button type="button" onclick="fillSampleJD()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-950 underline cursor-pointer">
-                Insert Sample Target JD
-              </button>
+              <label class="block font-headline font-bold text-xs text-slate-900">Candidate Resume <span class="text-rose-500">*</span></label>
+              <button type="button" onclick="fillMatcherSampleResume()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-950 underline cursor-pointer">Insert Sample Resume</button>
             </div>
-            <p class="text-xs text-slate-500">Paste the target role's full job description, required skills, and core responsibilities.</p>
-            <textarea id="scheduleJdInput" oninput="validateStep3()" rows="7" placeholder="Paste the job requirements, qualifications, and core technical stack here... (Mandatory)" class="w-full p-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:border-slate-950 transition-all leading-relaxed"></textarea>
-            <div class="flex items-center justify-between text-[11px] text-slate-400 font-sans">
-              <span>Required for customized question generation</span>
-              <span id="jdCharCount">0 characters</span>
+            <div id="matcherResumeDropzone" onclick="document.getElementById('matcherResumeFileInput').click()" class="border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-5 text-center bg-slate-50/60 hover:bg-slate-50 transition-all cursor-pointer space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-xl">cloud_upload</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-900">Click to Upload Resume (PDF, TXT, MD)</div>
+              <p class="text-[11px] text-slate-500" id="matcherResumeFileStatus">No file selected — or paste resume text below</p>
+              <input id="matcherResumeFileInput" type="file" class="hidden" accept=".pdf,.txt,.md,.docx" onchange="handleMatcherResumeFile(event)">
             </div>
-          </div>
-        </div>
-
-        <!-- STEP 4: SELECT INTERVIEWER (Stationary Orbs Wave Flow - Stitch Design) -->
-        <div id="step-screen-4" class="schedule-step-screen hidden space-y-5">
-          <div class="flex items-start justify-between">
-            <div>
-              <h3 class="font-headline font-bold text-base text-slate-950 tracking-tight">Choose Your Interviewer</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Select a calibrated AI persona with specialized domain rigor and voice synthesis engine.</p>
-            </div>
+            <textarea id="matcherResumeText" rows="6" placeholder="Extracted resume text will appear here, or paste candidate resume text directly..." class="w-full p-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 leading-relaxed"></textarea>
           </div>
 
-          <!-- Cards Grid matching Stitch Design -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="interviewerCardsGrid">
-            
-            <!-- Card 1: Zaroon AI -->
-            <div id="card-zaroon" class="interviewer-card persona-card relative flex flex-col justify-between p-6 rounded-2xl bg-white hover:border-slate-300 hover:shadow-card-hover transition-all duration-200 cursor-pointer border border-slate-200" onclick="selectInterviewer('Zaroon', this)" data-persona="zaroon">
-              <div class="relative flex items-center justify-center w-full mb-4">
-                <div class="flex items-center justify-center gap-2">
-                  <h3 class="text-xl font-bold text-slate-950 tracking-tight">Zaroon AI</h3>
-                </div>
-                <div class="absolute right-0 flex items-center gap-2">
-                  <span class="interviewer-check hidden w-6 h-6 rounded-full bg-slate-950 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  </span>
-                </div>
-              </div>
-
-              <!-- Locked Stationary Orb with Internal Fluid Motion Only -->
-              <div class="flex items-center justify-center my-2">
-                <div class="orb-container" style="box-shadow: rgba(59, 130, 246, 0.4) 0px 0px 24px, rgba(59, 130, 246, 0.18) 0px 0px 40px; border-radius: 9999px; overflow: hidden;">
-                  <img alt="Zaroon AI" class="static-orb-base" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC05LypyD3K4M2vNQWJ-f0DpDT8kVj-lgGYXGc3xyfU0WFEChjMRN1Ty7KDk8kq5HIhPDxQu_B-ph3EtBKlgcRjcEa4oWCed2H68g-khggvaIsYnE5wvcVijHQA9x4vNFPsslsc9kP8bZ8MpJt8ertWveQ5eGuZYKi565T9Oa6TM3WT_yYRqf4h3aGn28DqoANvSuGq-U7Socw5lCfwqMNBiVoYnQJC-8QHCToSkx2kkajHCytZLE5KysqCsyY6mrH7ZVQ" style="object-fit: cover; transform-origin: center center; transform: scale(1.65) !important;">
-                  <div class="orb-core-ball" id="orb-core-zaroon"></div>
-                  <div class="orb-fluid-wave-1 fluid-blue-1"></div>
-                  <div class="orb-fluid-wave-2 fluid-blue-2"></div>
-                  <div class="glass-specular-fixed" style="box-shadow: rgba(255, 255, 255, 0.6) 0px 2px 6px inset, rgba(15, 23, 42, 0.1) 0px -2px 6px inset;"></div>
-                </div>
-              </div>
-
-              <!-- Audio Player Bar with Interactive Scrub & Real Voice Preview -->
-              <div class="mt-4 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col items-center justify-center text-slate-900" onclick="event.stopPropagation()">
-                <div class="w-full flex items-center gap-2 mb-3">
-                  <div class="relative flex-1 h-1.5 bg-slate-200 rounded-full cursor-pointer overflow-hidden">
-                    <div id="progress-bar-zaroon" class="absolute left-0 top-0 h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
-                  </div>
-                </div>
-                <div class="w-full flex items-center justify-center px-2 text-slate-700">
-                  <button id="btn-audio-zaroon" onclick="toggleVoiceAudio(event, 'zaroon', 'zonos3_voices/zaroon_cillian_welcome.wav', 'Welcome to Shubh AI, I\'m Zaroon.')" class="w-8 h-8 rounded-full border-2 border-slate-900 text-slate-900 flex items-center justify-center hover:bg-slate-100 transition cursor-pointer" type="button">
-                    <svg id="icon-play-zaroon" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                    <svg id="icon-pause-zaroon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 2: Sidra AI -->
-            <div id="card-sidra" class="interviewer-card persona-card relative flex flex-col justify-between p-6 rounded-2xl bg-white hover:border-slate-300 hover:shadow-card-hover transition-all duration-200 cursor-pointer border border-slate-200" onclick="selectInterviewer('Sidra', this)" data-persona="sidra">
-              <div class="relative flex items-center justify-center w-full mb-4">
-                <div class="flex items-center justify-center gap-2">
-                  <h3 class="text-xl font-bold text-slate-950 tracking-tight">Sidra AI</h3>
-                </div>
-                <div class="absolute right-0 flex items-center gap-2">
-                  <span class="interviewer-check hidden w-6 h-6 rounded-full bg-slate-950 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  </span>
-                </div>
-              </div>
-
-              <!-- Locked Stationary Orb with Internal Fluid Motion Only -->
-              <div class="flex items-center justify-center my-2">
-                <div class="orb-container" style="box-shadow: rgba(168, 85, 247, 0.4) 0px 0px 24px, rgba(168, 85, 247, 0.18) 0px 0px 40px; border-radius: 9999px; overflow: hidden;">
-                  <img alt="Sidra AI" class="static-orb-base" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsT5d413MgGKNlwaO09jUqHW7HEN01Vm6CKTY87HpjVqrlqLEGrQqwjzPNQF5HH71OhweRHiA-F4G-btRn3UFOWDfOH5U-3S7RwtGfQ8yuUZuRA9XnbSp7poQN6yCYNuwVrjv0IFnuacGKwfip0xHRsSsYmbwFiiSdnNkn_ZIGJv-cdJl4hcwZWXPt1PLWmeDPUJl4iwtgf0yheiddRiJjtoEGJLIT0ziIfnqTPcyYN8lxrVt4n2_leQ" style="object-fit: cover; transform-origin: center center; transform: scale(1.65) !important;">
-                  <div class="orb-core-ball" id="orb-core-sidra"></div>
-                  <div class="orb-fluid-wave-1 fluid-purple-1"></div>
-                  <div class="orb-fluid-wave-2 fluid-purple-2"></div>
-                  <div class="glass-specular-fixed" style="box-shadow: rgba(255, 255, 255, 0.6) 0px 2px 6px inset, rgba(15, 23, 42, 0.1) 0px -2px 6px inset;"></div>
-                </div>
-              </div>
-
-              <!-- Audio Player Bar -->
-              <div class="mt-4 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col items-center justify-center text-slate-900" onclick="event.stopPropagation()">
-                <div class="w-full flex items-center gap-2 mb-3">
-                  <div class="relative flex-1 h-1.5 bg-slate-200 rounded-full cursor-pointer overflow-hidden">
-                    <div id="progress-bar-sidra" class="absolute left-0 top-0 h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
-                  </div>
-                </div>
-                <div class="w-full flex items-center justify-center px-2 text-slate-700">
-                  <button id="btn-audio-sidra" onclick="toggleVoiceAudio(event, 'sidra', 'zonos3_voices/sidra_american_female_welcome.wav', 'Welcome to Shubh AI, I\'m Sidra.')" class="w-8 h-8 rounded-full border-2 border-slate-900 text-slate-900 flex items-center justify-center hover:bg-slate-100 transition cursor-pointer" type="button">
-                    <svg id="icon-play-sidra" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                    <svg id="icon-pause-sidra" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 3: Zohra AI -->
-            <div id="card-zohra" class="interviewer-card persona-card relative flex flex-col justify-between p-6 rounded-2xl bg-white hover:border-slate-300 hover:shadow-card-hover transition-all duration-200 cursor-pointer border border-slate-200" onclick="selectInterviewer('Zohra', this)" data-persona="zohra">
-              <div class="relative flex items-center justify-center w-full mb-4">
-                <div class="flex items-center justify-center gap-2">
-                  <h3 class="text-xl font-bold text-slate-950 tracking-tight">Zohra AI</h3>
-                </div>
-                <div class="absolute right-0 flex items-center gap-2">
-                  <span class="interviewer-check hidden w-6 h-6 rounded-full bg-slate-950 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  </span>
-                </div>
-              </div>
-
-              <!-- Locked Stationary Orb with Internal Fluid Motion Only -->
-              <div class="flex items-center justify-center my-2">
-                <div class="orb-container" style="box-shadow: rgba(20, 184, 166, 0.4) 0px 0px 24px, rgba(20, 184, 166, 0.18) 0px 0px 40px; border-radius: 9999px; overflow: hidden;">
-                  <img alt="Zohra AI" class="static-orb-base" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL9bS9q1P99f-CfZ2Wk97dGCCG1ygSs864jzSeQE7rYK_MNjS8Ak4kB0ZIajiOLK5FesuL4YzQt6hmo8lrFrXZbtqmAqq4YlvUvqvGXldvo_S60okFYh8dKYcv8V_GdrWMfivA2Ap9ATqakp16PPWr0ziVP73SF5fbihkK8s-bEjAO96BYbqpuOHvHFO3t9pJrztezc6Xu9Ey_2f9XPJtT7dxnv78KoVwBU_loBtz-x5kbBbZbqtBl2Q" style="object-fit: cover; transform-origin: center center; transform: scale(1.65) !important;">
-                  <div class="orb-core-ball" id="orb-core-zohra"></div>
-                  <div class="orb-fluid-wave-1 fluid-teal-1"></div>
-                  <div class="orb-fluid-wave-2 fluid-teal-2"></div>
-                  <div class="glass-specular-fixed" style="box-shadow: rgba(255, 255, 255, 0.6) 0px 2px 6px inset, rgba(15, 23, 42, 0.1) 0px -2px 6px inset;"></div>
-                </div>
-              </div>
-
-              <!-- Audio Player Bar -->
-              <div class="mt-4 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col items-center justify-center text-slate-900" onclick="event.stopPropagation()">
-                <div class="w-full flex items-center gap-2 mb-3">
-                  <div class="relative flex-1 h-1.5 bg-slate-200 rounded-full cursor-pointer overflow-hidden">
-                    <div id="progress-bar-zohra" class="absolute left-0 top-0 h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
-                  </div>
-                </div>
-                <div class="w-full flex items-center justify-center px-2 text-slate-700">
-                  <button id="btn-audio-zohra" onclick="toggleVoiceAudio(event, 'zohra', 'zonos3_voices/zohra_sravya_welcome.wav', 'Welcome to Shubh AI, I\'m Zohra.')" class="w-8 h-8 rounded-full border-2 border-slate-900 text-slate-900 flex items-center justify-center hover:bg-slate-100 transition cursor-pointer" type="button">
-                    <svg id="icon-play-zohra" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                    <svg id="icon-pause-zohra" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- STEP 5: SELECT INTERVIEW SLOT (Dynamic slots based on current time) -->
-        <div id="step-screen-5" class="schedule-step-screen hidden space-y-5">
-          
-          <!-- Date Tabs -->
-          <div class="space-y-2">
-            <label class="block font-headline font-bold text-xs sm:text-sm text-slate-900">Select Date</label>
-            <div class="flex items-center gap-2 overflow-x-auto pb-1" id="scheduleDateTabs">
-              <!-- Dynamically populated dates: Today, Tomorrow, Day+2, etc. -->
-            </div>
-          </div>
-
-          <!-- Dynamic Slots Grid -->
-          <div class="space-y-2">
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <label class="block font-headline font-bold text-xs sm:text-sm text-slate-900">Available Time Slots</label>
-              <span class="text-[11px] font-sans text-slate-500" id="scheduleTimezoneLabel">Timezone: Local</span>
+              <label class="block font-headline font-bold text-xs text-slate-900">Job Description (JD) <span class="text-rose-500">*</span></label>
+              <button type="button" onclick="fillMatcherSampleJD()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-950 underline cursor-pointer">Insert Sample JD</button>
             </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[360px] overflow-y-auto pr-1" id="dynamicSlotsGrid">
-              <!-- Dynamically generated slots -->
-            </div>
+            <textarea id="matcherJdText" rows="12" placeholder="Paste the job description, required skills, and core responsibilities..." class="w-full p-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 leading-relaxed"></textarea>
           </div>
         </div>
 
-        <!-- STEP 6: CONFIRMATION SUCCESS SCREEN (Compact Unscrollable Single-Screen Design) -->
-        <div id="step-screen-6" class="schedule-step-screen hidden space-y-3 sm:space-y-3.5 text-center py-1">
-          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs animate-in zoom-in-90">
-            <span class="material-symbols-outlined text-2xl font-bold">check_circle</span>
-          </div>
+        <div id="matcherErrorBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
 
-          <div class="space-y-1">
-            <h3 class="font-headline font-bold text-lg sm:text-xl text-slate-950 tracking-tight" id="confirmCandidateGreeting">
-              Dear Candidate, your interview has been successfully scheduled.
-            </h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
-              Your session environment and tailored question rubrics have been calibrated and locked.
-            </p>
-          </div>
-
-          <!-- Booking Summary Box -->
-          <div class="max-w-md mx-auto p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
-              <span class="text-slate-500">Interviewer</span>
-              <span class="font-headline font-bold text-slate-900 flex items-center gap-1.5" id="confirmInterviewer">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Zaroon
-              </span>
-            </div>
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
-              <span class="text-slate-500">Target Role</span>
-              <span class="font-semibold text-slate-900 truncate max-w-[240px]" id="confirmRole">Senior AI Engineer</span>
-            </div>
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
-              <span class="text-slate-500">Organization</span>
-              <span class="font-semibold text-slate-900 truncate max-w-[240px]" id="confirmOrg">OpenAI</span>
-            </div>
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
-              <span class="text-slate-500">Date &amp; Time</span>
-              <span class="font-sans font-semibold text-slate-900" id="confirmDateTime">Today, 2:30 PM IST</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-500">Session Room</span>
-              <span class="font-sans font-semibold text-indigo-600" id="confirmRoomCode">ZAV-98241</span>
-            </div>
-          </div>
-
-          <!-- 2-Minute Reminder Banner -->
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-medium flex items-center justify-center gap-2 max-w-md mx-auto">
-            <span class="material-symbols-outlined text-[17px] text-amber-600 shrink-0">timer</span>
-            <span>Please join at least <strong>2 minutes before</strong> your scheduled interview.</span>
-          </div>
-
-          <!-- Email notification info -->
-          <p class="text-[11px] text-slate-500" id="confirmEmailNotice">
-            A confirmation notification with joining link and calendar invite has been dispatched to your email.
-          </p>
-
-          <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-            <button type="button" onclick="switchTab('history')" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-semibold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-[15px]">history</span>
-              View in Interview History
-            </button>
-            <button type="button" onclick="resetScheduleFlow()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors cursor-pointer">
-              Schedule Another Session
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Card Footer: Dynamic Next / Back Navigation -->
-      <div id="scheduleFooterNav" class="bg-slate-50/70 px-6 sm:px-9 py-4 border-t border-slate-100 flex items-center justify-between">
-        <button type="button" id="scheduleBackBtn" onclick="prevScheduleStep()" class="hidden px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-          Back
-        </button>
-        <div class="ml-auto">
-          <button type="button" id="scheduleNextBtn" onclick="nextScheduleStep()" class="hidden px-6 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-headline font-semibold text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer group">
-            <span id="scheduleNextBtnText">Next Step</span>
-            <span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="resetMatcherForm()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors">Clear Form</button>
+          <button type="button" id="runScreeningBtn" onclick="runResumeScreening()" class="px-6 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-headline font-semibold text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[17px]">fact_check</span>
+            <span>Run Resume Screening</span>
           </button>
         </div>
       </div>
+    </div>
 
+    <!-- Instant Screening Result Panel -->
+    <div id="matcherResultPanel" class="hidden rounded-3xl border border-emerald-200/80 bg-white shadow-[0_18px_44px_-14px_rgba(15,23,42,0.14)] overflow-hidden">
+      <div class="px-6 sm:px-8 py-5 bg-gradient-to-r from-slate-50 via-white to-emerald-50/40 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="matcherResStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Shortlisted</span>
+            <span class="text-[11px] text-slate-500" id="matcherResSavedNote">Saved to Candidates &amp; History</span>
+          </div>
+          <h3 class="font-headline font-bold text-lg text-slate-950 mt-1" id="matcherResCandidateTitle">Candidate — Role</h3>
+          <p class="text-xs text-slate-500" id="matcherResMeta"></p>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Match Score</div>
+          <div class="font-headline font-bold text-3xl text-slate-950" id="matcherResScore">0%</div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80" id="matcherResSummary"></p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/70 space-y-2">
+            <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+              <span>Matched Skills</span>
+            </div>
+            <div id="matcherResMatchedSkills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/40 border border-amber-200/70 space-y-2">
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-amber-600">warning</span>
+              <span>Missing / Gap Skills</span>
+            </div>
+            <div id="matcherResMissingSkills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-900">3 Targeted Screening Questions</div>
+          <div id="matcherResQuestions" class="space-y-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="resetMatcherForm()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer">Screen Another Resume</button>
+          <button type="button" onclick="switchTab('profile')" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]">group</span>
+            <span>View in Candidates</span>
+          </button>
+          <button type="button" onclick="switchTab('history')" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]">history</span>
+            <span>View in History</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
-
 </section>
 
 <section class="space-y-6 hidden" id="view-history">
@@ -1381,7 +1114,7 @@
         <h3 class="font-headline font-bold text-sm text-slate-900 mt-2.5">Senior Full-Stack Engineer</h3>
         <p class="text-xs text-slate-600 mt-1">React, TypeScript, Node.js, PostgreSQL, AWS</p>
       </div>
-      <button type="button" onclick="switchTab('schedule')" class="text-xs font-semibold text-slate-950 hover:underline self-start cursor-pointer">Open in Resume Matcher →</button>
+      <button type="button" onclick="openJdInMatcher('Senior Full-Stack Engineer', 'We are seeking a Senior Full-Stack Engineer with 4+ years of experience in React, TypeScript, Node.js, PostgreSQL, REST APIs, Docker, and AWS. Experience with CI/CD, unit testing, and system design is required.')" class="text-xs font-semibold text-slate-950 hover:underline self-start cursor-pointer">Open in Resume Matcher →</button>
     </div>
     <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 flex flex-col justify-between gap-3">
       <div>
@@ -1389,7 +1122,7 @@
         <h3 class="font-headline font-bold text-sm text-slate-900 mt-2.5">Backend &amp; AI Systems Engineer</h3>
         <p class="text-xs text-slate-600 mt-1">Python, FastAPI, Docker, Redis, LLM Evaluation</p>
       </div>
-      <button type="button" onclick="switchTab('schedule')" class="text-xs font-semibold text-slate-950 hover:underline self-start cursor-pointer">Open in Resume Matcher →</button>
+      <button type="button" onclick="openJdInMatcher('Backend & AI Systems Engineer', 'Looking for a Backend & AI Systems Engineer proficient in Python, FastAPI, PostgreSQL, Docker, Redis, LLM Evaluation, RAG pipelines, and OpenAI / Anthropic APIs. Experience with Kubernetes and observability is a plus.')" class="text-xs font-semibold text-slate-950 hover:underline self-start cursor-pointer">Open in Resume Matcher →</button>
     </div>
   </div>
 </section>
@@ -1406,10 +1139,38 @@
     </button>
   </div>
   <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 space-y-3">
+    <div id="dynamicQuestionsList" class="space-y-3 mb-4"></div>
     <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sample Gap-Targeted Screening Prompts</p>
     <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">1. Walk through a production system you scaled—how did you handle database bottlenecks and caching?</div>
     <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">2. Your resume lists React and Node.js; how have you approached end-to-end type safety or API contract testing?</div>
     <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">3. Tell me about a trade-off you made on a recent project where requirements changed mid-sprint.</div>
+  </div>
+</section>
+
+<!-- TAB 8: LIVE STREAMLIT APP (#view-streamlit) -->
+<section class="space-y-4 hidden" id="view-streamlit">
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+    <div class="flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <div>
+        <h2 class="font-headline font-bold text-sm sm:text-base text-slate-950">TalentMatch AI — Live Streamlit Stream</h2>
+        <p class="text-xs text-slate-500">Interactive Python/Streamlit screening workspace running live.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="streamlitStreamUrlInput" type="url" value="http://localhost:8501" placeholder="http://localhost:8501" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 w-52 sm:w-64 focus:outline-none focus:border-slate-950">
+      <button type="button" onclick="loadStreamlitStream(true)" class="h-9 px-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+        <span class="material-symbols-outlined text-[16px]">refresh</span>
+        <span>Reload Stream</span>
+      </button>
+      <a id="streamlitExternalLink" href="http://localhost:8501" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        <span>Open Tab</span>
+      </a>
+    </div>
+  </div>
+  <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-xs" style="height: calc(100vh - 220px); min-height: 620px;">
+    <iframe id="streamlitLiveFrame" src="about:blank" title="TalentMatch AI Live Streamlit App" class="w-full h-full border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
   </div>
 </section>
 
@@ -1471,6 +1232,53 @@
         </button>
 </div>
 </div>
+</div>
+<!-- ========================================================================= -->
+<!-- MODAL: RESUME SCREENING REPORT -->
+<div class="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs hidden items-center justify-center p-4" id="screeningReportModal">
+  <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-6 sm:p-7 space-y-5">
+    <div class="flex items-start justify-between border-b border-slate-100 pb-4 gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="srModalStatus" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Shortlisted</span>
+          <span id="srModalDate" class="text-[11px] text-slate-400">Today</span>
+        </div>
+        <h3 class="font-headline font-bold text-xl text-slate-950 mt-1" id="srModalCandidate">Candidate</h3>
+        <p class="text-xs text-slate-500" id="srModalRole">Target Role</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Match Score</span>
+          <span class="font-headline font-bold text-2xl text-slate-950" id="srModalScore">0%</span>
+        </div>
+        <button type="button" onclick="closeScreeningReportModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-50 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed" id="srModalSummary"></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200/70 space-y-2">
+        <div class="text-xs font-bold text-emerald-900">Matched Skills</div>
+        <div id="srModalMatched" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200/70 space-y-2">
+        <div class="text-xs font-bold text-amber-900">Missing / Gap Skills</div>
+        <div id="srModalMissing" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs font-bold text-slate-900">Targeted Screening Questions</div>
+      <div id="srModalQuestions" class="space-y-2"></div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+      <button type="button" onclick="closeScreeningReportModal()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">Close</button>
+    </div>
+  </div>
 </div>
 <!-- ========================================================================= -->
 <!-- MODAL: EDIT PROFILE -->
@@ -1906,7 +1714,7 @@
     // -------------------------------------------------------------------------
     // 1. TAB SWITCHING CONTROLLER (INSTANT REFRESH & PERSISTENT ROUTING)
     // -------------------------------------------------------------------------
-    const tabs = ['dashboard', 'schedule', 'profile', 'jds', 'questions', 'history', 'settings'];
+    const tabs = ['dashboard', 'schedule', 'profile', 'jds', 'questions', 'history', 'settings', 'streamlit'];
 
     function getInitialActiveTab() {
       const hash = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
@@ -2013,6 +1821,10 @@
       } else if (targetTab === 'settings') {
         if (headerTitle) headerTitle.innerText = "Settings";
         if (headerSubtitle) headerSubtitle.innerText = "Scoring thresholds, local NLP/LLM fallback mode, and workspace settings.";
+      } else if (targetTab === 'streamlit') {
+        if (headerTitle) headerTitle.innerText = "Live Streamlit App";
+        if (headerSubtitle) headerSubtitle.innerText = "Live interactive TalentMatch AI Streamlit stream.";
+        if (typeof loadStreamlitStream === 'function') loadStreamlitStream(false);
       }
 
       closeMobileSidebar();
@@ -4988,6 +4800,27 @@ Requirements:
       }
     }
 
+    function loadStreamlitStream(forceReload = false) {
+      const inputEl = document.getElementById('streamlitStreamUrlInput');
+      const frameEl = document.getElementById('streamlitLiveFrame');
+      const extLink = document.getElementById('streamlitExternalLink');
+      if (!frameEl) return;
+
+      const savedUrl = localStorage.getItem('shubh_streamlit_url') || 'http://localhost:8501';
+      let baseUrl = (inputEl && inputEl.value.trim()) || savedUrl;
+      if (!/^https?:\/\//i.test(baseUrl)) baseUrl = 'http://' + baseUrl;
+      baseUrl = baseUrl.replace(/\/+$/, '');
+      if (inputEl && inputEl.value.trim() !== baseUrl) inputEl.value = baseUrl;
+      localStorage.setItem('shubh_streamlit_url', baseUrl);
+
+      if (extLink) extLink.href = baseUrl;
+      const embedUrl = baseUrl + '/?embed=true';
+      if (forceReload || frameEl.src === 'about:blank' || !frameEl.src.startsWith(baseUrl)) {
+        frameEl.src = embedUrl;
+      }
+    }
+    window.loadStreamlitStream = loadStreamlitStream;
+
     async function logoutCandidate() {
       try {
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
@@ -5126,4 +4959,542 @@ Requirements:
       initCandidatePortal();
     }
 </script>
+
+<script>
+(function () {
+  const SCREENING_STORAGE_KEY = 'shubh_resume_screenings';
+
+  const SKILL_CATALOG = [
+    'Python', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'FastAPI',
+    'Django', 'Flask', 'Java', 'Spring Boot', 'Go', 'Rust', 'C++', 'SQL',
+    'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'GraphQL', 'REST API', 'Docker',
+    'Kubernetes', 'AWS', 'GCP', 'Azure', 'Terraform', 'CI/CD', 'Git',
+    'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'NLP',
+    'LLM', 'RAG', 'OpenAI', 'LangChain', 'Data Analysis', 'Pandas', 'NumPy',
+    'Tableau', 'Power BI', 'Spark', 'Kafka', 'Tailwind CSS', 'HTML', 'CSS',
+    'System Design', 'Microservices', 'Unit Testing', 'Pytest', 'Playwright'
+  ];
+
+  function getResumeScreenings() {
+    try {
+      const raw = localStorage.getItem(SCREENING_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  window.getResumeScreenings = getResumeScreenings;
+
+  function setResumeScreenings(list) {
+    try {
+      localStorage.setItem(SCREENING_STORAGE_KEY, JSON.stringify(list || []));
+    } catch (e) {
+      console.warn('Could not persist resume screenings:', e);
+    }
+  }
+
+  function extractSkillsFromText(text) {
+    const lower = (text || '').toLowerCase();
+    const found = [];
+    for (const skill of SKILL_CATALOG) {
+      const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i');
+      if (re.test(lower)) {
+        found.push(skill);
+      }
+    }
+    return found;
+  }
+
+  function extractCandidateMeta(resumeText, fileName) {
+    const lines = (resumeText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let name = '';
+    for (const line of lines.slice(0, 6)) {
+      if (line.length >= 3 && line.length <= 48 && !/@/.test(line) && !/http/i.test(line) && !/resume|curriculum|cv/i.test(line) && /^[A-Za-z][A-Za-z .'-]+$/.test(line)) {
+        name = line;
+        break;
+      }
+    }
+    if (!name && fileName) {
+      name = fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    }
+    const emailMatch = (resumeText || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    const phoneMatch = (resumeText || '').match(/(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3}\)?[\s-]?)\d{3}[\s-]?\d{4}/);
+    return {
+      name: name || 'Candidate',
+      email: emailMatch ? emailMatch[0] : '',
+      phone: phoneMatch ? phoneMatch[0] : ''
+    };
+  }
+
+  function formatShortDate(iso) {
+    try {
+      const d = iso ? new Date(iso) : new Date();
+      return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+      return 'Today';
+    }
+  }
+
+  function statusBadgeHtml(status) {
+    if (status === 'Shortlisted') {
+      return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Shortlisted</span>';
+    }
+    if (status === 'Rejected') {
+      return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Rejected</span>';
+    }
+    return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Review Required</span>';
+  }
+
+  window.handleMatcherResumeFile = async function (event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('matcherResumeFileStatus');
+    const textEl = document.getElementById('matcherResumeText');
+    if (statusEl) statusEl.innerText = 'Parsing ' + file.name + '...';
+
+    try {
+      let extracted = '';
+      if (file.name.toLowerCase().endsWith('.pdf') && typeof parsePdfFile === 'function') {
+        extracted = await parsePdfFile(file);
+      } else {
+        extracted = await file.text();
+      }
+      if (textEl) textEl.value = extracted.trim();
+      if (statusEl) statusEl.innerText = 'Loaded: ' + file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+      window._matcherLastFileName = file.name;
+    } catch (err) {
+      console.error('Resume parse error:', err);
+      if (statusEl) statusEl.innerText = 'Could not parse file automatically — please paste resume text below.';
+    }
+  };
+
+  window.fillMatcherSampleResume = function () {
+    const nameEl = document.getElementById('matcherCandidateName');
+    const textEl = document.getElementById('matcherResumeText');
+    const statusEl = document.getElementById('matcherResumeFileStatus');
+    if (nameEl && !nameEl.value.trim()) nameEl.value = 'Priya Sharma';
+    if (textEl) {
+      textEl.value = 'Priya Sharma\npriya.sharma@example.com | +91 98765 43210\n\nSUMMARY\nSenior Full-Stack Engineer with 5+ years building scalable web applications using React, TypeScript, Node.js, Python, PostgreSQL, and AWS.\n\nEXPERIENCE\n- Built high-throughput REST APIs and microservices with Node.js, FastAPI, and PostgreSQL.\n- Led frontend architecture in React and TypeScript with automated Playwright and Pytest suites.\n- Deployed containerized workloads with Docker and CI/CD pipelines on AWS.\n\nSKILLS\nReact, TypeScript, JavaScript, Node.js, Python, FastAPI, PostgreSQL, Docker, AWS, Git, REST API, CI/CD';
+    }
+    if (statusEl) statusEl.innerText = 'Sample resume loaded';
+    window._matcherLastFileName = 'Priya_Sharma_Resume.pdf';
+  };
+
+  window.fillMatcherSampleJD = function () {
+    const roleEl = document.getElementById('matcherTargetRole');
+    const jdEl = document.getElementById('matcherJdText');
+    if (roleEl && !roleEl.value.trim()) roleEl.value = 'Senior Full-Stack Engineer';
+    if (jdEl) {
+      jdEl.value = 'We are hiring a Senior Full-Stack Engineer to build and scale our core SaaS platform.\n\nRequirements:\n- 4+ years of production experience with React, TypeScript, and Node.js.\n- Strong backend fundamentals in Python or Node.js, PostgreSQL, Redis, and REST API design.\n- Hands-on experience with Docker, Kubernetes, AWS, and CI/CD pipelines.\n- Familiarity with System Design, Unit Testing, and LLM / RAG integrations is a plus.';
+    }
+  };
+
+  window.openJdInMatcher = function (role, jdText) {
+    switchTab('schedule');
+    const roleEl = document.getElementById('matcherTargetRole');
+    const jdEl = document.getElementById('matcherJdText');
+    if (roleEl) roleEl.value = role || '';
+    if (jdEl) jdEl.value = jdText || '';
+  };
+
+  window.resetMatcherForm = function () {
+    const ids = ['matcherCandidateName', 'matcherTargetRole', 'matcherResumeText', 'matcherJdText'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const fileInput = document.getElementById('matcherResumeFileInput');
+    if (fileInput) fileInput.value = '';
+    const statusEl = document.getElementById('matcherResumeFileStatus');
+    if (statusEl) statusEl.innerText = 'No file selected — or paste resume text below';
+    const errEl = document.getElementById('matcherErrorBanner');
+    if (errEl) errEl.classList.add('hidden');
+    const resPanel = document.getElementById('matcherResultPanel');
+    if (resPanel) resPanel.classList.add('hidden');
+    window._matcherLastFileName = '';
+  };
+
+  window.runResumeScreening = function () {
+    const errEl = document.getElementById('matcherErrorBanner');
+    const resumeText = (document.getElementById('matcherResumeText')?.value || '').trim();
+    const jdText = (document.getElementById('matcherJdText')?.value || '').trim();
+    const targetRoleInput = (document.getElementById('matcherTargetRole')?.value || '').trim();
+    const candidateNameInput = (document.getElementById('matcherCandidateName')?.value || '').trim();
+
+    if (resumeText.length < 30) {
+      if (errEl) {
+        errEl.innerText = 'Please upload a resume file or paste at least 30 characters of resume text.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+    if (jdText.length < 20) {
+      if (errEl) {
+        errEl.innerText = 'Please paste a Job Description (at least 20 characters) to match against.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+    if (errEl) errEl.classList.add('hidden');
+
+    const meta = extractCandidateMeta(resumeText, window._matcherLastFileName);
+    const candidateName = candidateNameInput || meta.name;
+    const targetRole = targetRoleInput || 'Target Role';
+
+    const jdSkills = extractSkillsFromText(jdText);
+    const resumeSkills = extractSkillsFromText(resumeText);
+    const resumeLower = resumeText.toLowerCase();
+
+    let matchedSkills = [];
+    let missingSkills = [];
+
+    if (jdSkills.length > 0) {
+      matchedSkills = jdSkills.filter(s => resumeSkills.includes(s));
+      missingSkills = jdSkills.filter(s => !resumeSkills.includes(s));
+    } else {
+      // Keyword overlap fallback if JD has no catalog skills
+      const jdWords = Array.from(new Set(jdText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [])).slice(0, 12);
+      matchedSkills = jdWords.filter(w => resumeLower.includes(w));
+      missingSkills = jdWords.filter(w => !resumeLower.includes(w));
+    }
+
+    const skillRatio = (matchedSkills.length + missingSkills.length) > 0
+      ? matchedSkills.length / (matchedSkills.length + missingSkills.length)
+      : 0.5;
+
+    // Bonus for experience & structure completeness
+    let bonus = 0;
+    if (/\b\d+\+?\s*(years?|yrs?)\b/i.test(resumeText)) bonus += 8;
+    if (resumeText.length > 400) bonus += 6;
+    if (meta.email) bonus += 3;
+
+    const rawScore = Math.round(Math.min(98, Math.max(18, skillRatio * 83 + bonus)));
+    const status = rawScore >= 75 ? 'Shortlisted' : (rawScore >= 50 ? 'Review Required' : 'Rejected');
+
+    const gap1 = missingSkills[0] || 'system scalability';
+    const gap2 = missingSkills[1] || 'production debugging';
+    const strength1 = matchedSkills[0] || targetRole;
+
+    const questions = [
+      `Your resume highlights ${strength1}. Walk through a production system you built with it and the hardest trade-off you had to make.`,
+      `The role requires ${gap1}, which wasn't prominent in your resume. How have you approached ${gap1} or a closely related challenge?`,
+      `How would you design, test, and monitor a feature involving ${gap2} under real-world traffic and failure scenarios?`
+    ];
+
+    const summary = `${candidateName} scored ${rawScore}% for ${targetRole} (${status}). Matched ${matchedSkills.length} of ${matchedSkills.length + missingSkills.length} key JD requirements${missingSkills.length ? '; primary gaps: ' + missingSkills.slice(0, 4).join(', ') : '.'}`;
+
+    const record = {
+      id: 'SCR-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      date: new Date().toISOString().slice(0, 10),
+      candidateName,
+      candidateEmail: meta.email,
+      candidatePhone: meta.phone,
+      targetRole,
+      resumeFileName: window._matcherLastFileName || 'Pasted Resume',
+      resumeText: resumeText.slice(0, 4000),
+      jdText: jdText.slice(0, 4000),
+      matchScore: rawScore,
+      status,
+      matchedSkills,
+      missingSkills,
+      questions,
+      summary
+    };
+
+    const existing = getResumeScreenings();
+    setResumeScreenings([record, ...existing]);
+
+    // Render result inline
+    const panel = document.getElementById('matcherResultPanel');
+    if (panel) {
+      document.getElementById('matcherResStatusBadge').outerHTML = '<span id="matcherResStatusBadge">' + statusBadgeHtml(status) + '</span>';
+      document.getElementById('matcherResCandidateTitle').innerText = `${candidateName} — ${targetRole}`;
+      document.getElementById('matcherResMeta').innerText = `${record.resumeFileName}${meta.email ? ' • ' + meta.email : ''} • ${formatShortDate(record.createdAt)}`;
+      document.getElementById('matcherResScore').innerText = `${rawScore}%`;
+      document.getElementById('matcherResSummary').innerText = summary;
+      document.getElementById('matcherResMatchedSkills').innerHTML = matchedSkills.length
+        ? matchedSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+        : '<span class="text-xs text-slate-400">No direct keyword matches detected</span>';
+      document.getElementById('matcherResMissingSkills').innerHTML = missingSkills.length
+        ? missingSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+        : '<span class="text-xs text-emerald-700 font-medium">All tracked JD skills matched!</span>';
+      document.getElementById('matcherResQuestions').innerHTML = questions.map((q, idx) =>
+        `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong class="text-slate-950">Q${idx + 1}:</strong> ${escapeHtml(q)}</div>`
+      ).join('');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Immediately sync Candidates, History, Overview, and Questions views
+    renderScreenedCandidates();
+    renderScheduledInterviewsInHistory();
+    renderScreeningQuestionsView();
+  };
+
+  window.deleteResumeScreening = function (id) {
+    const updated = getResumeScreenings().filter(r => r.id !== id);
+    setResumeScreenings(updated);
+    renderScreenedCandidates();
+    renderScheduledInterviewsInHistory();
+    renderScreeningQuestionsView();
+  };
+
+  window.openScreeningReportModal = function (id) {
+    const rec = getResumeScreenings().find(r => r.id === id);
+    if (!rec) return;
+    document.getElementById('srModalStatus').outerHTML = '<span id="srModalStatus">' + statusBadgeHtml(rec.status) + '</span>';
+    document.getElementById('srModalDate').innerText = formatShortDate(rec.createdAt);
+    document.getElementById('srModalCandidate').innerText = rec.candidateName || 'Candidate';
+    document.getElementById('srModalRole').innerText = `${rec.targetRole || 'Target Role'} • ${rec.resumeFileName || 'Resume'}${rec.candidateEmail ? ' • ' + rec.candidateEmail : ''}`;
+    document.getElementById('srModalScore').innerText = `${rec.matchScore}%`;
+    document.getElementById('srModalSummary').innerText = rec.summary || '';
+    document.getElementById('srModalMatched').innerHTML = (rec.matchedSkills || []).length
+      ? rec.matchedSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+      : '<span class="text-xs text-slate-400">None</span>';
+    document.getElementById('srModalMissing').innerHTML = (rec.missingSkills || []).length
+      ? rec.missingSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+      : '<span class="text-xs text-emerald-700 font-medium">No skill gaps flagged</span>';
+    document.getElementById('srModalQuestions').innerHTML = (rec.questions || []).map((q, idx) =>
+      `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong class="text-slate-950">Q${idx + 1}:</strong> ${escapeHtml(q)}</div>`
+    ).join('');
+    const modal = document.getElementById('screeningReportModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  };
+
+  window.closeScreeningReportModal = function () {
+    const modal = document.getElementById('screeningReportModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  window.renderScreenedCandidates = function () {
+    const container = document.getElementById('screenedCandidatesList');
+    const badge = document.getElementById('candidatesTotalBadge');
+    if (!container) return;
+
+    const all = getResumeScreenings();
+    const q = (document.getElementById('candidatesSearchInput')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('candidatesStatusFilter')?.value || 'All';
+
+    const filtered = all.filter(r => {
+      const hay = `${r.candidateName} ${r.candidateEmail} ${r.targetRole} ${(r.matchedSkills || []).join(' ')} ${(r.missingSkills || []).join(' ')}`.toLowerCase();
+      const matchQ = !q || hay.includes(q);
+      const matchS = statusFilter === 'All' || r.status === statusFilter;
+      return matchQ && matchS;
+    });
+
+    if (badge) badge.innerText = `${filtered.length} candidate${filtered.length === 1 ? '' : 's'}`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center space-y-2.5">
+          <span class="material-symbols-outlined text-3xl text-slate-300">group</span>
+          <p class="text-sm font-semibold text-slate-700">${all.length === 0 ? 'No candidates screened yet.' : 'No candidates match your filter.'}</p>
+          <p class="text-xs text-slate-500">${all.length === 0 ? 'Run a resume screening in Resume Matcher to see candidates here.' : 'Try clearing your search or status filter.'}</p>
+          ${all.length === 0 ? '<button type="button" onclick="switchTab(\'schedule\')" class="mt-2 px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold cursor-pointer hover:bg-slate-800">Go to Resume Matcher</button>' : ''}
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(r => `
+      <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-headline font-bold text-base text-slate-950 truncate">${escapeHtml(r.candidateName)}</h3>
+              ${statusBadgeHtml(r.status)}
+            </div>
+            <p class="text-xs font-medium text-slate-600 mt-0.5 truncate">${escapeHtml(r.targetRole)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(r.resumeFileName)}${r.candidateEmail ? ' • ' + escapeHtml(r.candidateEmail) : ''} • ${formatShortDate(r.createdAt)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-headline font-bold text-2xl text-slate-950">${r.matchScore}%</span>
+            <span class="block text-[10px] text-slate-400 uppercase tracking-wider">Match</span>
+          </div>
+        </div>
+
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full ${r.matchScore >= 75 ? 'bg-emerald-500' : (r.matchScore >= 50 ? 'bg-amber-500' : 'bg-rose-500')}" style="width: ${r.matchScore}%"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          ${(r.matchedSkills || []).slice(0, 4).map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">${escapeHtml(s)}</span>`).join('')}
+          ${(r.missingSkills || []).slice(0, 2).map(s => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-semibold">Gap: ${escapeHtml(s)}</span>`).join('')}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="openScreeningReportModal('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition-colors">View Screening Report</button>
+          <button type="button" onclick="deleteResumeScreening('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-500 text-xs font-semibold cursor-pointer transition-colors">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  window.renderScreeningQuestionsView = function () {
+    const container = document.getElementById('dynamicQuestionsList');
+    if (!container) return;
+    const all = getResumeScreenings();
+    if (!all.length) {
+      container.innerHTML = '';
+      return;
+    }
+    const latest = all[0];
+    container.innerHTML = `
+      <div class="space-y-2 pb-3 border-b border-slate-200">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Latest Candidate: ${escapeHtml(latest.candidateName)} (${escapeHtml(latest.targetRole)} • ${latest.matchScore}%)</p>
+        ${(latest.questions || []).map((q, i) => `<div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700"><strong class="text-slate-950">Q${i + 1}:</strong> ${escapeHtml(q)}</div>`).join('')}
+      </div>
+    `;
+  };
+
+  window.renderScheduledInterviewsInHistory = async function () {
+    const screenings = getResumeScreenings();
+
+    // 1. Update Overview KPI cards
+    const rateEl = document.getElementById('dashboardInterviewRate');
+    const rateBar = document.getElementById('dashboardInterviewRateBar');
+    const successEl = document.getElementById('dashboardSuccessCount');
+    const unsuccessEl = document.getElementById('dashboardUnsuccessCount');
+
+    if (screenings.length > 0) {
+      const avg = Math.round(screenings.reduce((acc, r) => acc + (r.matchScore || 0), 0) / screenings.length);
+      const strongCount = screenings.filter(r => r.status === 'Shortlisted').length;
+      const gapCount = screenings.filter(r => r.status !== 'Shortlisted').length;
+      if (rateEl) rateEl.innerText = `${avg}%`;
+      if (rateBar) rateBar.style.width = `${avg}%`;
+      if (successEl) successEl.innerText = String(strongCount);
+      if (unsuccessEl) unsuccessEl.innerText = String(gapCount);
+    } else {
+      if (rateEl) rateEl.innerText = '0%';
+      if (rateBar) rateBar.style.width = '0%';
+      if (successEl) successEl.innerText = '0';
+      if (unsuccessEl) unsuccessEl.innerText = '0';
+    }
+
+    // 2. Update Overview Recent Matches Table
+    const recentBody = document.getElementById('dashboardRecentInterviewsBody');
+    if (recentBody) {
+      if (screenings.length === 0) {
+        recentBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-6 text-center text-slate-400">
+              No resume screenings yet. Click <strong>Start Resume Match</strong> above to screen your first candidate.
+            </td>
+          </tr>
+        `;
+      } else {
+        recentBody.innerHTML = screenings.slice(0, 5).map(r => `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3.5 px-6 font-sans text-slate-500">${escapeHtml(formatShortDate(r.createdAt))}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-950">${escapeHtml(r.candidateName)}</td>
+            <td class="py-3.5 px-6 text-slate-700">${escapeHtml(r.targetRole)}</td>
+            <td class="py-3.5 px-6 font-headline font-bold text-slate-950">${r.matchScore}%</td>
+            <td class="py-3.5 px-6">${statusBadgeHtml(r.status)}</td>
+            <td class="py-3.5 px-6 text-right">
+              <button type="button" onclick="openScreeningReportModal('${r.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-800 hover:bg-slate-100 font-semibold text-xs cursor-pointer">View Report</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // 3. Update History Table (#historyTableBody)
+    const historyBody = document.getElementById('historyTableBody');
+    if (historyBody) {
+      if (screenings.length === 0) {
+        historyBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 px-6 text-center text-slate-400">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-3xl text-slate-300">find_in_page</span>
+                <p class="text-sm font-medium text-slate-600">No resume screenings recorded yet.</p>
+                <p class="text-xs text-slate-400">Screen a candidate in Resume Matcher to see their evaluation history here.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+      } else {
+        historyBody.innerHTML = screenings.map(r => `
+          <tr class="history-row hover:bg-slate-50 transition-colors" data-status="${escapeHtml(r.status)}" data-text="${escapeHtml(r.candidateName)} ${escapeHtml(r.targetRole)} ${escapeHtml((r.matchedSkills || []).join(' '))}">
+            <td class="py-3.5 px-6 font-sans text-slate-900 font-semibold">${escapeHtml(formatShortDate(r.createdAt))}</td>
+            <td class="py-3.5 px-6">
+              <span class="font-semibold text-slate-950 block">${escapeHtml(r.candidateName)}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(r.resumeFileName)}${r.candidateEmail ? ' • ' + escapeHtml(r.candidateEmail) : ''}</span>
+            </td>
+            <td class="py-3.5 px-6 text-slate-800 font-medium">${escapeHtml(r.targetRole)}</td>
+            <td class="py-3.5 px-6 font-headline font-bold text-slate-950">${r.matchScore}%</td>
+            <td class="py-3.5 px-6">${statusBadgeHtml(r.status)}</td>
+            <td class="py-3.5 px-6 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="openScreeningReportModal('${r.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-800 hover:bg-slate-100 font-semibold text-xs cursor-pointer">View Report</button>
+                <button type="button" onclick="deleteResumeScreening('${r.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50 font-semibold text-xs cursor-pointer">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+      if (typeof filterHistoryTable === 'function') filterHistoryTable();
+    }
+  };
+
+  window.exportHistoryCsv = function () {
+    const rows = getResumeScreenings();
+    if (!rows.length) {
+      alert('No screening history to export yet.');
+      return;
+    }
+    const header = ['Date', 'Candidate', 'Email', 'Target Role', 'Match Score %', 'Status', 'Matched Skills', 'Missing Skills'];
+    const csvLines = [header.join(',')];
+    rows.forEach(r => {
+      const vals = [
+        r.date || '',
+        r.candidateName || '',
+        r.candidateEmail || '',
+        r.targetRole || '',
+        String(r.matchScore || 0),
+        r.status || '',
+        (r.matchedSkills || []).join('; '),
+        (r.missingSkills || []).join('; ')
+      ].map(v => '"' + String(v).replace(/"/g, '""') + '"');
+      csvLines.push(vals.join(','));
+    });
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shubh_ai_screening_history_${Date.now()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    URL.revokeObjectURL(url);
+    a.remove();
+  };
+
+  window.initScheduleFlow = function () {
+    // Kept for switchTab('schedule') compatibility
+  };
+
+  const origSwitchTab = window.switchTab;
+  window.switchTab = function (targetTab) {
+    if (typeof origSwitchTab === 'function') origSwitchTab(targetTab);
+    if (targetTab === 'profile') renderScreenedCandidates();
+    if (targetTab === 'history' || targetTab === 'dashboard') renderScheduledInterviewsInHistory();
+    if (targetTab === 'questions') renderScreeningQuestionsView();
+  };
+
+  // Initial render
+  renderScreenedCandidates();
+  renderScheduledInterviewsInHistory();
+  renderScreeningQuestionsView();
+})();
+</script>
+
 </body></html>

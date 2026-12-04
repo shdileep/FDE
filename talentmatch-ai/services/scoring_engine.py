@@ -352,3 +352,132 @@ def calculate_match_score(
         gaps=gaps,
         recommendation=recommendation,
     )
+
+
+def _fit_level_for_score(val: float) -> str:
+    if val >= 75.0:
+        return "Strong Fit"
+    if val >= 50.0:
+        return "Moderate Fit"
+    return "Weak Fit"
+
+
+def build_ten_rubrics_fallback(
+    resume: ParsedResume,
+    jd: ParsedJD,
+    match_result: SkillMatchResult,
+    score: ScoreBreakdown,
+    credibility: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Build a deterministic 10-rubric fit breakdown when OpenAI is unavailable."""
+    req_score = float(score.required_score or 0.0)
+    pref_score = float(score.preferred_score if score.preferred_score is not None else score.overall_score)
+    exp_score = float(score.experience_score if score.experience_score is not None else score.overall_score)
+    proj_score = float(score.project_score if score.project_score is not None else score.overall_score)
+
+    matched_names = [m.skill for m in match_result.matched]
+    partial_names = [p.skill for p in match_result.partial]
+    missing_names = [m.skill for m in match_result.missing]
+
+    ev_strength = credibility.get("evidence_strength", "Moderate Evidence")
+    cred_score = 85.0 if ev_strength == "Strong Evidence" else (65.0 if ev_strength == "Moderate Evidence" else 40.0)
+
+    has_arch_signals = any(
+        kw in resume.normalized_text.lower()
+        for kw in ("architecture", "system design", "microservices", "scalable", "distributed", "api", "database")
+    )
+    arch_score = min(100.0, round(req_score * 0.7 + (25.0 if has_arch_signals else 10.0), 1))
+
+    has_problem_signals = any(
+        kw in resume.normalized_text.lower()
+        for kw in ("optimized", "reduced", "improved", "latency", "algorithm", "debug", "designed", "solved")
+    )
+    prob_score = min(100.0, round(score.overall_score * 0.7 + (25.0 if has_problem_signals else 10.0), 1))
+
+    domain_score = round((req_score * 0.6 + proj_score * 0.4), 1)
+    clarity_score = 85.0 if len(resume.sections) >= 3 and len(resume.normalized_text) > 400 else 65.0
+
+    rows = [
+        (
+            "Core Technical Skills Match",
+            req_score,
+            f"Matched {len(matched_names)} skill(s): {', '.join(matched_names[:5]) or 'None'}.",
+        ),
+        (
+            "Required Tools & Frameworks Fit",
+            req_score,
+            f"Missing: {', '.join(missing_names[:4]) or 'None'}.",
+        ),
+        (
+            "Preferred & Bonus Skills Fit",
+            pref_score,
+            f"Preferred score {pref_score:.0f}% based on JD bonus skills.",
+        ),
+        (
+            "Years & Depth of Experience",
+            exp_score,
+            score.experience_alignment.get("uncertainty") or f"Candidate: {score.experience_alignment.get('candidate_years', 'N/A')}",
+        ),
+        (
+            "Project & Production Impact",
+            proj_score,
+            f"Evaluated {len(score.project_relevance)} project(s) against JD stack.",
+        ),
+        (
+            "System Design & Architecture",
+            arch_score,
+            "Architecture/system design signals detected in resume." if has_arch_signals else "Limited explicit system design signals.",
+        ),
+        (
+            "Problem Solving & Analytical Depth",
+            prob_score,
+            "Quantitative optimization/problem-solving outcomes found." if has_problem_signals else "Add measurable problem-solving outcomes.",
+        ),
+        (
+            "Domain & Role Relevance",
+            domain_score,
+            f"Alignment with target role: {jd.job_title}.",
+        ),
+        (
+            "Resume Evidence & Credibility",
+            cred_score,
+            f"Evidence strength: {ev_strength}. Partial/unverified: {', '.join(partial_names[:3]) or 'None'}.",
+        ),
+        (
+            "Communication & Clarity",
+            clarity_score,
+            f"Resume structure covers {len(resume.sections)} standard section(s).",
+        ),
+    ]
+
+    return [
+        {
+            "criterion": name,
+            "weight": "10%",
+            "score": f"{round(val, 1):.1f}%",
+            "score_num": round(val, 1),
+            "fit_level": _fit_level_for_score(val),
+            "evidence": note,
+            "explanation": note,
+        }
+        for name, val, note in rows
+    ]
+
+
+def build_hire_decision_fallback(score: ScoreBreakdown, match_result: SkillMatchResult) -> tuple[str, str]:
+    """Return deterministic (hire_decision, hire_feedback) when OpenAI is unavailable."""
+    missing_req = [m.skill for m in match_result.missing if m.requirement_type == "Required"]
+    missing_all = [m.skill for m in match_result.missing]
+    if score.overall_score >= 75.0 and len(missing_req) <= 1:
+        decision = "Hire"
+        feedback = (
+            f"Hire Recommended ({score.overall_score:.1f}% fit): Strong alignment with core requirements. "
+            + (f"Minor gaps to probe: {', '.join(missing_all[:4])}." if missing_all else "No critical missing skills.")
+        )
+    else:
+        decision = "No Hire"
+        feedback = (
+            f"No Hire ({score.overall_score:.1f}% fit): Below target fit threshold or missing key requirements. "
+            + (f"Missing skills: {', '.join(missing_all[:6])}." if missing_all else "Insufficient depth across rubrics.")
+        )
+    return decision, feedback

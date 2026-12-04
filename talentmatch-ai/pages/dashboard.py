@@ -40,10 +40,10 @@ def render_dashboard() -> None:
 
     if not analyses:
         st.info(
-            "No candidate analyses yet. Paste a Job Description and upload one or more resumes in **Bulk Screening** to run your first screening pipeline."
+            "No candidate analyses yet. Upload a resume and Job Description in **Resume Checker** to run your first instant 10-rubric screening."
         )
-        if st.button("Start Bulk Screening", type="primary"):
-            st.session_state["nav_page"] = "Bulk Screening"
+        if st.button("Open Resume Checker", type="primary"):
+            st.session_state["nav_page"] = "Resume Checker"
             st.rerun()
         return
 
@@ -82,11 +82,12 @@ def render_dashboard() -> None:
             [
                 {
                     "ID": a["id"],
-                    "Candidate": a["candidate_name"],
+                    "Candidate Profile": a["candidate_name"],
                     "Email": a.get("candidate_email") or "—",
-                    "Phone": a.get("candidate_phone") or "—",
-                    "Job Role": a["target_role"],
-                    "Match Score": float(a["overall_score"]),
+                    "Role (from JD)": a["target_role"],
+                    "Fit %": float(a["overall_score"]),
+                    "Hire / No-Hire": a.get("credibility", {}).get("hire_decision", "—"),
+                    "Missing Skills": ", ".join(ms["skill"] for ms in a.get("missing_skills", [])) or "None",
                     "Status": a.get("screening_status", "Review Required"),
                 }
                 for a in filtered
@@ -100,8 +101,8 @@ def render_dashboard() -> None:
             on_select="rerun",
             selection_mode="single-row",
             column_config={
-                "Match Score": st.column_config.ProgressColumn(
-                    "Match Score",
+                "Fit %": st.column_config.ProgressColumn(
+                    "Fit %",
                     format="%.1f%%",
                     min_value=0,
                     max_value=100,

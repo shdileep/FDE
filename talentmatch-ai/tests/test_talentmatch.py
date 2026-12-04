@@ -282,3 +282,33 @@ def test_14_credibility_repetition_and_pdf_export():
     pdf_bytes = format_candidate_report_pdf(stuffed_rec)
     assert pdf_bytes.startswith(b"%PDF")
     assert len(pdf_bytes) > 500
+
+
+def test_15_ten_rubrics_hire_feedback_and_shortlist_reject(tmp_path):
+    from database.db import update_candidate_status
+    from services.screening_pipeline import evaluate_resume_against_jd
+
+    db_file = tmp_path / "ten_rubrics.db"
+    init_db(db_file)
+
+    jd = parse_job_description(_load_sample("sample_jd_backend.txt").decode("utf-8"))
+    _, rec = evaluate_resume_against_jd(
+        "sample_resume_backend.txt",
+        _load_sample("sample_resume_backend.txt"),
+        jd,
+        use_ai=False,
+    )
+    assert len(rec["rubric"]) == 10
+    assert all("criterion" in r and "score_num" in r and "fit_level" in r for r in rec["rubric"])
+    assert rec["credibility"]["hire_decision"] in {"Hire", "No Hire"}
+    assert rec["credibility"]["hire_feedback"]
+
+    aid = save_candidate_analysis(rec, db_path=db_file)
+    update_candidate_status(aid, "Rejected", "Rejected in test", db_path=db_file)
+    loaded = get_candidate_analysis(aid, db_path=db_file)
+    assert loaded["screening_status"] == "Rejected"
+
+    update_candidate_status(aid, "Shortlisted", "Shortlisted in test", db_path=db_file)
+    loaded_short = get_candidate_analysis(aid, db_path=db_file)
+    assert loaded_short["screening_status"] == "Shortlisted"
+    assert len(loaded_short["questions"]) == 3

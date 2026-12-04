@@ -10,7 +10,7 @@ from database.db import list_candidate_analyses
 def render_analytics() -> None:
     analyses = list_candidate_analyses()
     if not analyses:
-        st.info("Insufficient data for analytics. Complete at least one screening in **Bulk Screening** to populate charts.")
+        st.info("Insufficient data for analytics. Complete at least one screening in **Resume Checker** to populate charts.")
         return
 
     c1, c2 = st.columns(2)
@@ -34,25 +34,42 @@ def render_analytics() -> None:
     shortlisted = sum(1 for a in filtered if a.get("screening_status") == "Shortlisted")
     review_req = sum(1 for a in filtered if a.get("screening_status") == "Review Required")
     rejected = sum(1 for a in filtered if a.get("screening_status") == "Rejected")
+    matching_criteria_cnt = sum(
+        1 for a in filtered if a.get("screening_status") == "Shortlisted" or float(a.get("overall_score", 0)) >= 75.0
+    )
     avg_score = sum(a["overall_score"] for a in filtered) / total
 
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Average Match Score", f"{avg_score:.1f}%")
-    k2.metric("Shortlisted %", f"{(shortlisted / total) * 100:.1f}%", f"{shortlisted} of {total}")
-    k3.metric("Review Required %", f"{(review_req / total) * 100:.1f}%", f"{review_req} of {total}")
-    k4.metric("Rejected %", f"{(rejected / total) * 100:.1f}%", f"{rejected} of {total}")
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("Total Screenings", str(total))
+    k2.metric("Matching Criteria", f"{matching_criteria_cnt} of {total}", f"{(matching_criteria_cnt / total) * 100:.1f}% pass rate")
+    k3.metric("Average Fit %", f"{avg_score:.1f}%")
+    k4.metric("Shortlisted", f"{shortlisted}", f"{(shortlisted / total) * 100:.1f}%")
+    k5.metric("Rejected", f"{rejected}", f"{(rejected / total) * 100:.1f}%")
 
+    # Total Screenings vs Matching Criteria Chart + Classification Breakdown
     col_a, col_b = st.columns(2)
     with col_a:
-        st.subheader("Candidate Score Distribution")
-        fig_scores = px.histogram(
-            x=[a["overall_score"] for a in filtered],
-            nbins=10,
-            labels={"x": "Match Score (%)", "y": "Candidates"},
-            color_discrete_sequence=["#2563EB"],
+        st.subheader("Total Screenings vs Matching Criteria")
+        vs_df = pd.DataFrame(
+            {
+                "Category": ["Total Screenings", "Matching Criteria (>=75% / Shortlisted)", "Needs Review", "Did Not Match"],
+                "Candidates": [total, matching_criteria_cnt, review_req, rejected],
+            }
         )
-        fig_scores.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white")
-        st.plotly_chart(fig_scores, use_container_width=True)
+        fig_vs = px.bar(
+            vs_df,
+            x="Category",
+            y="Candidates",
+            color="Category",
+            color_discrete_map={
+                "Total Screenings": "#2563EB",
+                "Matching Criteria (>=75% / Shortlisted)": "#16A34A",
+                "Needs Review": "#D97706",
+                "Did Not Match": "#DC2626",
+            },
+        )
+        fig_vs.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10), showlegend=False, plot_bgcolor="white")
+        st.plotly_chart(fig_vs, use_container_width=True)
 
     with col_b:
         st.subheader("Classification Breakdown")
@@ -73,6 +90,68 @@ def render_analytics() -> None:
         )
         fig_cat.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
         st.plotly_chart(fig_cat, use_container_width=True)
+
+    # Top People Matching Skills & Criteria
+    st.subheader("Top Candidates Matching Skills & Criteria")
+    top_sorted = sorted(filtered, key=lambda x: (float(x.get("overall_score", 0)), int(x.get("matched_count", 0))), reverse=True)
+    top_df = pd.DataFrame(
+        [
+            {
+                "Rank": idx,
+                "Candidate": a["candidate_name"],
+                "Email": a.get("candidate_email") or "—",
+                "Role (from JD)": a["target_role"],
+                "Fit %": float(a["overall_score"]),
+                "Required Skills %": float(a.get("required_score") or 0),
+                "Matched Skills": ", ".join(m["skill"] for m in a.get("matched_skills", [])[:6]) or "None",
+                "Status": a.get("screening_status", "Review Required"),
+            }
+            for idx, a in enumerate(top_sorted[:15], 1)
+        ]
+    )
+    st.dataframe(
+        top_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Rank": st.column_config.NumberColumn("Rank", width="small"),
+            "Fit %": st.column_config.ProgressColumn("Fit %", format="%.1f%%", min_value=0, max_value=100),
+            "Required Skills %": st.column_config.ProgressColumn("Required Skills %", format="%.1f%%", min_value=0, max_value=100),
+        },
+    )
+
+    # All Matching Criteria Analytics (10-Rubric Averages)
+    rubric_totals: dict[str, list[float]] = {}
+    for a in filtered:
+        for r in a.get("rubric", []):
+            cname = r.get("criterion", "")
+            raw_s = r.get("score_num") if r.get("score_num") is not None else str(r.get("score", "")).replace("%", "").strip()
+            try:
+                val = float(raw_s)
+            except (TypeError, ValueError):
+                continue
+            if cname:
+                rubric_totals.setdefault(cname, []).append(val)
+
+    if rubric_totals:
+        st.subheader("All Matching Criteria Analytics (Rubric Averages)")
+        rub_avg_df = pd.DataFrame(
+            [
+                {"Criterion": k, "Average Score (%)": round(sum(v) / len(v), 1)}
+                for k, v in rubric_totals.items()
+            ]
+        )
+        fig_rub = px.bar(
+            rub_avg_df,
+            x="Average Score (%)",
+            y="Criterion",
+            orientation="h",
+            color="Average Score (%)",
+            color_continuous_scale=["#DC2626", "#D97706", "#16A34A"],
+            range_x=[0, 100],
+        )
+        fig_rub.update_layout(height=340, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white", yaxis={"categoryorder": "total ascending"})
+        st.plotly_chart(fig_rub, use_container_width=True)
 
     col_c, col_d = st.columns(2)
     with col_c:
@@ -111,6 +190,31 @@ def render_analytics() -> None:
             st.plotly_chart(fig_miss, use_container_width=True)
         else:
             st.caption("No missing skills recorded yet.")
+
+    # Missed Skills by Candidates (Live Post-Screening Breakdown)
+    st.subheader("Missed Skills by Candidates (Live Post-Screening)")
+    missed_rows = [
+        {
+            "Candidate": a["candidate_name"],
+            "Email": a.get("candidate_email") or "—",
+            "Role (from JD)": a["target_role"],
+            "Fit %": float(a["overall_score"]),
+            "Status": a.get("screening_status", "Review Required"),
+            "Missing Count": len(a.get("missing_skills", [])),
+            "Missed Skills": ", ".join(ms["skill"] for ms in a.get("missing_skills", [])) or "None",
+        }
+        for a in filtered
+    ]
+    missed_df = pd.DataFrame(missed_rows)
+    st.dataframe(
+        missed_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Fit %": st.column_config.ProgressColumn("Fit %", format="%.1f%%", min_value=0, max_value=100),
+            "Missing Count": st.column_config.NumberColumn("Missing Count", width="small"),
+        },
+    )
 
     # Experience Alignment & Project Relevance Comparison
     st.subheader("Candidate Experience Alignment & Project Relevance")

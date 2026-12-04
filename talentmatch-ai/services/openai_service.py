@@ -3,7 +3,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, OpenAI, RateLimitError
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from config import get_openai_key, get_openai_model, is_openai_configured
 from services.jd_parser import ParsedJD
@@ -11,8 +11,22 @@ from services.resume_parser import ParsedResume
 from services.scoring_engine import ScoreBreakdown
 from services.skill_matcher import SkillMatchResult
 
+TEN_RUBRIC_NAMES = [
+    "Core Technical Skills Match",
+    "Required Tools & Frameworks Fit",
+    "Preferred & Bonus Skills Fit",
+    "Years & Depth of Experience",
+    "Project & Production Impact",
+    "System Design & Architecture",
+    "Problem Solving & Analytical Depth",
+    "Domain & Role Relevance",
+    "Resume Evidence & Credibility",
+    "Communication & Clarity",
+]
+
 
 class ScreeningQuestionSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     question: str = Field(..., min_length=10)
     skill_or_claim: str = Field(..., min_length=1)
     why_it_matters: str = Field(..., min_length=5)
@@ -20,8 +34,20 @@ class ScreeningQuestionSchema(BaseModel):
     follow_up_question: str = Field(..., min_length=5)
 
 
+class RubricCriterionSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rubric_name: str = Field(..., min_length=2)
+    score_percentage: int = Field(..., ge=0, le=100)
+    fit_level: str = Field(..., min_length=3)
+    feedback: str = Field(..., min_length=5)
+
+
 class AIReasoningSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     alignment_explanation: str = Field(..., min_length=10)
+    hire_decision: str = Field(..., min_length=4)
+    hire_feedback: str = Field(..., min_length=10)
+    ten_rubrics: List[RubricCriterionSchema] = Field(..., min_length=10, max_length=10)
     questions: List[ScreeningQuestionSchema] = Field(..., min_length=3, max_length=3)
     summary_lines: List[str] = Field(..., min_length=5, max_length=5)
 
@@ -78,7 +104,13 @@ def generate_ai_insights(
         "Use ONLY the supplied resume evidence, JD requirements, and deterministic scores. "
         "NEVER invent qualifications, project details, technologies, or years of experience. "
         "Do NOT override or alter the deterministic match scores. "
-        "Generate exactly 3 candidate-specific technical screening questions grounded in missing required skills, "
+        "Evaluate the candidate across the exact 10 rubrics of fit in `ten_rubrics`: "
+        + ", ".join(f"{i+1}) {name}" for i, name in enumerate(TEN_RUBRIC_NAMES))
+        + ". For each rubric, provide `rubric_name`, `score_percentage` (0-100), "
+        "`fit_level` ('Strong Fit', 'Moderate Fit', or 'Weak Fit'), and concise evidence-grounded `feedback`. "
+        "Set `hire_decision` to either 'Hire' or 'No Hire' based on the candidate's overall fit and missing required skills, "
+        "and write `hire_feedback` summarizing why Hire or No Hire, explicitly citing missing skills if any. "
+        "Generate exactly 3 candidate-specific technical screening L1 questions grounded in missing required skills, "
         "partially matched skills, or project claims needing verification. "
         "Generate a concise 5-line recruiter summary (exact list of 5 strings: "
         "1) Candidate & target role, 2) Match score & category, 3) Strongest matching skills, "
