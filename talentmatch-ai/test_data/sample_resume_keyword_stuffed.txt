@@ -1,0 +1,13 @@
+Alex Mercer
+alex.mercer@example.com | +1 (312) 555-0147
+
+Summary
+Experienced engineer specializing in Python, FastAPI, Docker, PostgreSQL, AWS, Kubernetes, Redis.
+
+Skills
+Python, FastAPI, Docker, PostgreSQL, AWS, Kubernetes, Redis, REST API, Python, FastAPI, Docker, AWS
+
+Projects
+Enterprise Scalable Platform
+- Architected an enterprise scalable platform for millions of users.
+- Architected an enterprise scalable platform for millions of users.

@@ -7,7 +7,7 @@ from services.export_service import build_export_filename, format_interview_kit_
 def render_interview_kit() -> None:
     analyses = [a for a in list_candidate_analyses() if a.get("questions")]
     if not analyses:
-        st.info("No interview kits generated yet. Analyze a candidate in **Resume Matcher** first.")
+        st.info("No interview kits generated yet. Screen candidates in **Bulk Screening** first.")
         return
 
     c1, c2 = st.columns(2)
@@ -30,6 +30,10 @@ def render_interview_kit() -> None:
                 st.markdown(f"**Q{idx} ({q.get('source', 'Rule-based')}): {q.get('skill_or_claim', '')}**")
                 st.write(q.get("question", ""))
                 st.caption(f"Why it matters: {q.get('why_it_matters', '')}")
+                if q.get("strong_answer_demonstrates"):
+                    st.markdown("**Evaluation Rubric — Strong answer demonstrates:**")
+                    for crit in q["strong_answer_demonstrates"]:
+                        st.markdown(f"- {crit}")
                 st.caption(f"Follow-up: {q.get('follow_up_question', '')}")
                 st.code(q.get("question", ""), language="text")
 

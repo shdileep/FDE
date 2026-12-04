@@ -1,9 +1,13 @@
+import hashlib
 import io
 import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz  # PyMuPDF
 
 try:
     import pdfplumber
@@ -11,6 +15,7 @@ except ImportError:
     pdfplumber = None
 
 from config import MIN_RESUME_CHARS
+from services.skill_extractor import find_skill_mentions_in_text
 from utils.text_normalizer import normalize_whitespace
 from utils.validators import validate_resume_text, validate_uploaded_file
 
@@ -33,9 +38,12 @@ class ParsedResume:
     phone: str = ""
     sections: Dict[str, str] = field(default_factory=dict)
     projects: List[Dict[str, str]] = field(default_factory=list)
+    skills: List[str] = field(default_factory=list)
+    education_summary: str = ""
     explicit_years_experience: Optional[float] = None
     page_count: int = 1
     extraction_method: str = "txt"
+    resume_hash: str = ""
 
 
 class ResumeParseError(Exception):
@@ -89,7 +97,9 @@ def extract_text_from_pdf(raw_bytes: bytes) -> tuple[str, int, str]:
 
 
 def extract_text_from_txt(raw_bytes: bytes) -> str:
-    """Decode TXT resume bytes safely across UTF-8 and common fallback encodings."""
+    """Decode text resume bytes safely across UTF-8 and common fallback encodings."""
+    if b"\x00" in raw_bytes[:2048]:
+        raise ResumeParseError("Binary or unreadable file content detected. Please upload a PDF or text-based resume.")
     for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
             text = raw_bytes.decode(encoding)
@@ -97,7 +107,7 @@ def extract_text_from_txt(raw_bytes: bytes) -> str:
                 return text
         except UnicodeDecodeError:
             continue
-    raise ResumeParseError("Could not decode TXT file. Please save the resume as UTF-8 text.")
+    raise ResumeParseError("Could not decode text file. Please save the resume as UTF-8 text or PDF.")
 
 
 def _split_sections(normalized_text: str) -> Dict[str, str]:
@@ -215,6 +225,10 @@ def parse_resume_file(filename: str, raw_bytes: bytes) -> ParsedResume:
     name, email, phone = _extract_contact_and_name(normalized)
     projects = _extract_projects(sections)
     years = _extract_explicit_years(normalized)
+    skills = find_skill_mentions_in_text(normalized)
+    edu_text = sections.get("education", "")
+    edu_summary = " | ".join(ln.strip("•-* \t") for ln in edu_text.split("\n") if ln.strip())[:300]
+    resume_hash = hashlib.sha256(normalized.lower().encode("utf-8")).hexdigest()
 
     return ParsedResume(
         raw_text=raw_text,
@@ -224,7 +238,10 @@ def parse_resume_file(filename: str, raw_bytes: bytes) -> ParsedResume:
         phone=phone,
         sections=sections,
         projects=projects,
+        skills=skills,
+        education_summary=edu_summary,
         explicit_years_experience=years,
         page_count=page_count,
         extraction_method=method,
+        resume_hash=resume_hash,
     )

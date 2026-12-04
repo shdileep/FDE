@@ -1,11 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from config import DEFAULT_WEIGHTS
+from config import DEFAULT_THRESHOLDS, DEFAULT_WEIGHTS
 from services.jd_parser import ParsedJD
 from services.resume_parser import ParsedResume
 from services.skill_matcher import SkillMatchResult
-from utils.helpers import classify_match_score
+from utils.helpers import classify_candidate_status, classify_match_score
 
 
 @dataclass
@@ -24,6 +24,12 @@ class ScoreBreakdown:
     experience_alignment: Dict[str, Any]
     project_relevance: List[Dict[str, Any]]
     explanation: str
+    screening_status: str = "Review Required"
+    classification_reason: str = ""
+    rubric: List[Dict[str, Any]] = field(default_factory=list)
+    strengths: List[str] = field(default_factory=list)
+    gaps: List[str] = field(default_factory=list)
+    recommendation: str = ""
 
 
 def _score_skill_items(items: list) -> Optional[float]:
@@ -110,14 +116,128 @@ def _evaluate_projects(resume: ParsedResume, jd: ParsedJD, match_result: SkillMa
     return round(best_proj_score, 1), relevant_projects
 
 
+def _build_rubric(
+    req_items: list,
+    pref_items: list,
+    req_score: float,
+    pref_score: Optional[float],
+    exp_score: Optional[float],
+    exp_alignment: Dict[str, Any],
+    proj_score: Optional[float],
+    proj_relevance: List[Dict[str, Any]],
+    effective_weights: Dict[str, float],
+    match_result: SkillMatchResult,
+) -> List[Dict[str, Any]]:
+    """Build a transparent criterion-by-criterion evaluation rubric."""
+    req_matched = [i.skill for i in req_items if i.status == "matched"]
+    req_partial = [i.skill for i in req_items if i.status == "partial"]
+    req_missing = [i.skill for i in req_items if i.status == "missing"]
+    rubric: List[Dict[str, Any]] = [
+        {
+            "criterion": "Required Skills",
+            "weight": f"{effective_weights.get('required_skills', 0) * 100:.0f}%",
+            "score": f"{req_score:.1f}%",
+            "evidence": (
+                f"Matched: {', '.join(req_matched[:6]) or 'None'}"
+                + (f" | Partial: {', '.join(req_partial[:4])}" if req_partial else "")
+            ),
+            "explanation": (
+                f"{len(req_matched)}/{len(req_items)} required skills fully evidenced, "
+                f"{len(req_partial)} partial, {len(req_missing)} missing."
+                if req_items
+                else "No explicit required skills parsed from JD."
+            ),
+        }
+    ]
+
+    if pref_score is not None:
+        pref_matched = [i.skill for i in pref_items if i.status == "matched"]
+        pref_partial = [i.skill for i in pref_items if i.status == "partial"]
+        rubric.append(
+            {
+                "criterion": "Preferred Skills",
+                "weight": f"{effective_weights.get('preferred_skills', 0) * 100:.0f}%",
+                "score": f"{pref_score:.1f}%",
+                "evidence": (
+                    f"Matched: {', '.join(pref_matched[:5]) or 'None'}"
+                    + (f" | Partial: {', '.join(pref_partial[:3])}" if pref_partial else "")
+                ),
+                "explanation": f"{len(pref_matched)}/{len(pref_items)} preferred skills evidenced.",
+            }
+        )
+    else:
+        rubric.append(
+            {
+                "criterion": "Preferred Skills",
+                "weight": "0% (Omitted)",
+                "score": "N/A",
+                "evidence": "Not specified in JD",
+                "explanation": "Excluded and weight renormalized across remaining criteria.",
+            }
+        )
+
+    if exp_score is not None:
+        rubric.append(
+            {
+                "criterion": "Experience Alignment",
+                "weight": f"{effective_weights.get('experience', 0) * 100:.0f}%",
+                "score": f"{exp_score:.1f}%",
+                "evidence": f"Required: {exp_alignment.get('required_years')} | Candidate: {exp_alignment.get('candidate_years')}",
+                "explanation": exp_alignment.get("uncertainty") or "Meets or exceeds stated experience requirement.",
+            }
+        )
+    else:
+        rubric.append(
+            {
+                "criterion": "Experience Alignment",
+                "weight": "0% (Omitted)",
+                "score": "N/A",
+                "evidence": exp_alignment.get("candidate_years", "Not specified in JD"),
+                "explanation": exp_alignment.get("uncertainty", "Not specified in JD; weight renormalized."),
+            }
+        )
+
+    if proj_score is not None:
+        proj_names = [p["project_name"] for p in proj_relevance[:3]]
+        rubric.append(
+            {
+                "criterion": "Project Relevance",
+                "weight": f"{effective_weights.get('project_alignment', 0) * 100:.0f}%",
+                "score": f"{proj_score:.1f}%",
+                "evidence": f"Projects: {', '.join(proj_names)}" if proj_names else "Evaluated from work experience section",
+                "explanation": (
+                    f"Evaluated {len(proj_relevance)} project(s) against JD stack and responsibilities."
+                    if proj_relevance
+                    else "No dedicated Projects section found; scored from experience context."
+                ),
+            }
+        )
+    else:
+        rubric.append(
+            {
+                "criterion": "Project Relevance",
+                "weight": "0% (Omitted)",
+                "score": "N/A",
+                "evidence": "Not applicable",
+                "explanation": "No project or responsibility signals in JD; weight renormalized.",
+            }
+        )
+
+    return rubric
+
+
 def calculate_match_score(
     resume: ParsedResume,
     jd: ParsedJD,
     match_result: SkillMatchResult,
     weights: Optional[Dict[str, int]] = None,
+    thresholds: Optional[Dict[str, int]] = None,
 ) -> ScoreBreakdown:
     """Compute transparent, reproducible weighted match score with automatic renormalization for omitted JD categories."""
     cfg_weights = dict(weights or DEFAULT_WEIGHTS)
+    cfg_thresholds = dict(thresholds or DEFAULT_THRESHOLDS)
+    shortlist_min = float(cfg_thresholds.get("shortlist_min", 75))
+    review_min = float(cfg_thresholds.get("review_min", 50))
 
     all_items = match_result.matched + match_result.partial + match_result.missing
     req_items = [i for i in all_items if i.requirement_type == "Required"]
@@ -147,6 +267,62 @@ def calculate_match_score(
 
     overall = round(sum(available_scores[k] * effective_weights[k] for k in available_scores), 1)
     category = classify_match_score(overall)
+    screening_status = classify_candidate_status(overall, shortlist_min=shortlist_min, review_min=review_min)
+
+    if screening_status == "Shortlisted":
+        classification_reason = (
+            f"Overall score {overall:.1f}% meets or exceeds the Shortlisted threshold ({shortlist_min:.0f}%)."
+        )
+        recommendation = "Proceed to technical screening call; validate project depth and any minor skill gaps."
+    elif screening_status == "Review Required":
+        classification_reason = (
+            f"Overall score {overall:.1f}% falls in the Review Required band ({review_min:.0f}%–{shortlist_min - 1:.0f}%)."
+        )
+        recommendation = "Manual recruiter review recommended; use the 3 tailored screening questions to probe partial/missing skills."
+    else:
+        classification_reason = (
+            f"Overall score {overall:.1f}% is below the Review Required threshold ({review_min:.0f}%)."
+        )
+        recommendation = "Does not meet minimum role requirements; hold or reject unless transferable experience warrants an override."
+
+    strengths: List[str] = []
+    if match_result.matched:
+        strengths.append(
+            f"Strong verified evidence for {len(match_result.matched)} skill(s): "
+            + ", ".join(m.skill for m in match_result.matched[:6])
+        )
+    if exp_score is not None and exp_score >= 80:
+        strengths.append(f"Experience alignment ({exp_score:.0f}%) meets JD expectations.")
+    if proj_score is not None and proj_score >= 70 and proj_relevance:
+        strengths.append(f"Relevant hands-on project work ({proj_relevance[0]['project_name']}).")
+    if not strengths:
+        strengths.append("Resume parsed cleanly; limited direct overlap with core JD requirements.")
+
+    gaps: List[str] = []
+    req_missing = [m.skill for m in match_result.missing if m.requirement_type == "Required"]
+    if req_missing:
+        gaps.append(f"Missing required skill(s): {', '.join(req_missing[:6])}")
+    if match_result.partial:
+        gaps.append(
+            f"Skills listed without hands-on project/work evidence: {', '.join(p.skill for p in match_result.partial[:5])}"
+        )
+    if exp_alignment.get("uncertainty"):
+        gaps.append(exp_alignment["uncertainty"])
+    if not gaps:
+        gaps.append("No major skill or experience gaps identified against the JD.")
+
+    rubric = _build_rubric(
+        req_items,
+        pref_items,
+        req_score,
+        pref_score,
+        exp_score,
+        exp_alignment,
+        proj_score,
+        proj_relevance,
+        effective_weights,
+        match_result,
+    )
 
     weight_parts = [f"{k.replace('_', ' ').title()}: {effective_weights[k] * 100:.0f}%" for k in available_scores]
     explanation = (
@@ -169,4 +345,10 @@ def calculate_match_score(
         experience_alignment=exp_alignment,
         project_relevance=proj_relevance,
         explanation=explanation,
+        screening_status=screening_status,
+        classification_reason=classification_reason,
+        rubric=rubric,
+        strengths=strengths,
+        gaps=gaps,
+        recommendation=recommendation,
     )

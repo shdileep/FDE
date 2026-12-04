@@ -29,7 +29,7 @@ if css_path.exists():
 
 PAGES = [
     "Dashboard",
-    "Resume Matcher",
+    "Bulk Screening",
     "Candidates",
     "Job Library",
     "Interview Kit",
@@ -63,7 +63,7 @@ with st.sidebar:
     )
     if selected != st.session_state["nav_page"]:
         st.session_state["nav_page"] = selected
-        if selected != "Resume Matcher":
+        if selected != "Bulk Screening":
             st.session_state.pop("selected_analysis_id", None)
         st.rerun()
 
@@ -100,7 +100,7 @@ st.markdown(
 
 if current_page == "Dashboard":
     render_dashboard()
-elif current_page == "Resume Matcher":
+elif current_page == "Bulk Screening":
     render_resume_matcher()
 elif current_page == "Candidates":
     render_candidates()

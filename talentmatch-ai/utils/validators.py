@@ -50,4 +50,7 @@ def validate_scoring_weights(weights: Dict[str, int]) -> Tuple[bool, str]:
         return False, "Missing one or more scoring weight categories."
     if any(v < 0 for v in weights.values()):
         return False, "Scoring weights cannot be negative."
-    total = sum(weigh
+    total = sum(weights.values())
+    if total != 100:
+        return False, f"Scoring weights must add up to 100% (currently {total}%)."
+    return True, ""

@@ -1,0 +1,20 @@
+Priya Nair
+priya.nair@example.com | +1 (415) 555-0192
+
+Summary
+Backend software engineer with 2 years of experience building Python services and APIs.
+
+Skills
+Python, FastAPI, Docker, AWS, Kubernetes, Redis, PostgreSQL
+
+Work Experience
+Backend Developer, FinScale Labs (2024 - Present)
+- Built REST API endpoints in Python and FastAPI for internal billing tools.
+- Wrote unit tests using Pytest and managed Git workflows.
+
+Education
+B.Tech in Computer Science, 2023
+
+Projects
+Task Queue Worker
+- Created a background worker service using Python.

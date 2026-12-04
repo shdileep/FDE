@@ -22,4 +22,17 @@ def classify_match_score(score: float) -> str:
         return "Strong Match"
     if score >= 60:
         return "Moderate Match"
-    return "Low Match
+    return "Low Match"
+
+
+def classify_candidate_status(
+    score: float,
+    shortlist_min: float = 75.0,
+    review_min: float = 50.0,
+) -> str:
+    """Map numeric match score to screening workflow status."""
+    if score >= shortlist_min:
+        return "Shortlisted"
+    if score >= review_min:
+        return "Review Required"
+    return "Rejected"

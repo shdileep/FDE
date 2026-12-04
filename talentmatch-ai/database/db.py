@@ -13,10 +13,44 @@ from config import (
     DATABASE_URL,
     DATABASE_URL_UNPOOLED,
     DB_PATH,
+    DEFAULT_THRESHOLDS,
     DEFAULT_WEIGHTS,
     PG_SCHEMA_PATH,
     SCHEMA_PATH,
 )
+from utils.helpers import classify_candidate_status
+
+_MIGRATION_COLUMNS_SQLITE = [
+    ("candidate_phone", "TEXT DEFAULT ''"),
+    ("experience_years", "REAL"),
+    ("education_summary", "TEXT DEFAULT ''"),
+    ("screening_status", "TEXT NOT NULL DEFAULT 'Review Required'"),
+    ("status_overridden", "INTEGER NOT NULL DEFAULT 0"),
+    ("classification_reason", "TEXT DEFAULT ''"),
+    ("rubric_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("credibility_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("strengths_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("gaps_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("recommendation", "TEXT DEFAULT ''"),
+    ("resume_hash", "TEXT DEFAULT ''"),
+    ("batch_id", "TEXT DEFAULT ''"),
+]
+
+_MIGRATION_COLUMNS_PG = [
+    ("candidate_phone", "TEXT NOT NULL DEFAULT ''"),
+    ("experience_years", "DOUBLE PRECISION"),
+    ("education_summary", "TEXT NOT NULL DEFAULT ''"),
+    ("screening_status", "TEXT NOT NULL DEFAULT 'Review Required'"),
+    ("status_overridden", "INTEGER NOT NULL DEFAULT 0"),
+    ("classification_reason", "TEXT NOT NULL DEFAULT ''"),
+    ("rubric_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("credibility_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("strengths_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("gaps_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("recommendation", "TEXT NOT NULL DEFAULT ''"),
+    ("resume_hash", "TEXT NOT NULL DEFAULT ''"),
+    ("batch_id", "TEXT NOT NULL DEFAULT ''"),
+]
 
 _pg_pool: Optional[ThreadedConnectionPool] = None
 _pg_pool_dsn: str = ""
@@ -101,7 +135,7 @@ def _normalize_row(row: Any) -> Dict[str, Any]:
 
 
 def init_db(db_path: Optional[Path] = None) -> None:
-    """Initialize database schema if tables do not exist (uses direct connection for Postgres DDL)."""
+    """Initialize database schema and safely migrate any missing columns."""
     if is_postgres_enabled(db_path):
         schema_sql = PG_SCHEMA_PATH.read_text(encoding="utf-8")
         conn = psycopg2.connect(DATABASE_URL_UNPOOLED)
@@ -109,6 +143,10 @@ def init_db(db_path: Optional[Path] = None) -> None:
             with conn:
                 with conn.cursor() as cur:
                     cur.execute(schema_sql)
+                    for col_name, col_def in _MIGRATION_COLUMNS_PG:
+                        cur.execute(
+                            f"ALTER TABLE candidate_analyses ADD COLUMN IF NOT EXISTS {col_name} {col_def}"
+                        )
         finally:
             conn.close()
         return
@@ -116,6 +154,13 @@ def init_db(db_path: Optional[Path] = None) -> None:
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     with _db_session(db_path) as (conn, _):
         conn.executescript(schema_sql)
+        existing = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(candidate_analyses)").fetchall()
+        }
+        for col_name, col_def in _MIGRATION_COLUMNS_SQLITE:
+            if col_name not in existing:
+                conn.execute(f"ALTER TABLE candidate_analyses ADD COLUMN {col_name} {col_def}")
 
 
 def log_activity(
@@ -244,6 +289,13 @@ def delete_job_description(jd_id: int, db_path: Optional[Path] = None) -> None:
 
 def save_candidate_analysis(record: Dict[str, Any], db_path: Optional[Path] = None) -> int:
     """Persist a completed candidate analysis record."""
+    thresholds = get_classification_thresholds(db_path)
+    default_status = classify_candidate_status(
+        float(record["overall_score"]),
+        shortlist_min=thresholds["shortlist_min"],
+        review_min=thresholds["review_min"],
+    )
+    screening_status = record.get("screening_status") or default_status
     with _db_session(db_path) as (conn, is_pg):
         returning = " RETURNING id" if is_pg else ""
         cur = _execute(
@@ -251,26 +303,36 @@ def save_candidate_analysis(record: Dict[str, Any], db_path: Optional[Path] = No
             is_pg,
             f"""
             INSERT INTO candidate_analyses (
-                candidate_name, candidate_email, target_role, recruiter_notes,
-                resume_filename, resume_text_excerpt, jd_id, jd_text_excerpt,
-                overall_score, match_category, required_score, preferred_score,
+                candidate_name, candidate_email, candidate_phone, target_role, recruiter_notes,
+                resume_filename, resume_text_excerpt, experience_years, education_summary,
+                jd_id, jd_text_excerpt,
+                overall_score, match_category, screening_status, status_overridden, classification_reason,
+                required_score, preferred_score,
                 experience_score, project_score, matched_count, partial_count,
                 missing_count, matched_skills_json, partial_skills_json,
                 missing_skills_json, experience_alignment_json, project_relevance_json,
-                questions_json, summary_lines_json, weights_json, ai_mode, ai_explanation
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?){returning}
+                rubric_json, credibility_json, strengths_json, gaps_json, recommendation,
+                questions_json, summary_lines_json, weights_json, ai_mode, ai_explanation,
+                resume_hash, batch_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?){returning}
             """,
             (
                 record["candidate_name"],
                 record.get("candidate_email", ""),
+                record.get("candidate_phone", ""),
                 record["target_role"],
                 record.get("recruiter_notes", ""),
                 record.get("resume_filename", ""),
                 record.get("resume_text_excerpt", "")[:1500],
+                record.get("experience_years"),
+                record.get("education_summary", ""),
                 record.get("jd_id"),
                 record.get("jd_text_excerpt", "")[:1500],
                 float(record["overall_score"]),
                 record["match_category"],
+                screening_status,
+                1 if record.get("status_overridden") else 0,
+                record.get("classification_reason", ""),
                 float(record["required_score"]),
                 record.get("preferred_score"),
                 record.get("experience_score"),
@@ -283,17 +345,24 @@ def save_candidate_analysis(record: Dict[str, Any], db_path: Optional[Path] = No
                 json.dumps(record.get("missing_skills", [])),
                 json.dumps(record.get("experience_alignment", {})),
                 json.dumps(record.get("project_relevance", [])),
+                json.dumps(record.get("rubric", [])),
+                json.dumps(record.get("credibility", {})),
+                json.dumps(record.get("strengths", [])),
+                json.dumps(record.get("gaps", [])),
+                record.get("recommendation", ""),
                 json.dumps(record.get("questions", [])),
                 json.dumps(record.get("summary_lines", [])),
                 json.dumps(record.get("weights", DEFAULT_WEIGHTS)),
                 record.get("ai_mode", "rule-based"),
                 record.get("ai_explanation", ""),
+                record.get("resume_hash", ""),
+                record.get("batch_id", ""),
             ),
         )
         analysis_id = int(cur.fetchone()["id"]) if is_pg else int(cur.lastrowid)
     log_activity(
         "analysis_completed",
-        f"Analyzed {record['candidate_name']} for {record['target_role']} ({record['overall_score']:.0f}%)",
+        f"Analyzed {record['candidate_name']} for {record['target_role']} ({record['overall_score']:.0f}% · {screening_status})",
         analysis_id,
         db_path,
     )
@@ -307,9 +376,15 @@ def _hydrate_analysis(row: Any) -> Dict[str, Any]:
     item["missing_skills"] = json.loads(item.pop("missing_skills_json", "[]") or "[]")
     item["experience_alignment"] = json.loads(item.pop("experience_alignment_json", "{}") or "{}")
     item["project_relevance"] = json.loads(item.pop("project_relevance_json", "[]") or "[]")
+    item["rubric"] = json.loads(item.pop("rubric_json", "[]") or "[]")
+    item["credibility"] = json.loads(item.pop("credibility_json", "{}") or "{}")
+    item["strengths"] = json.loads(item.pop("strengths_json", "[]") or "[]")
+    item["gaps"] = json.loads(item.pop("gaps_json", "[]") or "[]")
     item["questions"] = json.loads(item.pop("questions_json", "[]") or "[]")
     item["summary_lines"] = json.loads(item.pop("summary_lines_json", "[]") or "[]")
     item["weights"] = json.loads(item.pop("weights_json", "{}") or "{}")
+    if not item.get("screening_status"):
+        item["screening_status"] = classify_candidate_status(float(item.get("overall_score", 0)))
     return item
 
 
@@ -378,12 +453,149 @@ def save_scoring_weights(weights: Dict[str, int], db_path: Optional[Path] = None
     log_activity("settings_updated", "Updated scoring weights", None, db_path)
 
 
+def update_candidate_status(
+    analysis_id: int,
+    new_status: str,
+    reason: str = "",
+    db_path: Optional[Path] = None,
+) -> None:
+    """Allow recruiters to manually override a candidate's screening status."""
+    valid_statuses = {"Shortlisted", "Review Required", "Rejected"}
+    if new_status not in valid_statuses:
+        raise ValueError(f"Invalid status '{new_status}'. Must be one of {sorted(valid_statuses)}.")
+    with _db_session(db_path) as (conn, is_pg):
+        row = _execute(
+            conn,
+            is_pg,
+            "SELECT candidate_name FROM candidate_analyses WHERE id = ?",
+            (analysis_id,),
+        ).fetchone()
+        if not row:
+            return
+        _execute(
+            conn,
+            is_pg,
+            """
+            UPDATE candidate_analyses
+            SET screening_status = ?,
+                status_overridden = 1,
+                classification_reason = CASE WHEN ? != '' THEN ? ELSE classification_reason END
+            WHERE id = ?
+            """,
+            (new_status, reason.strip(), reason.strip(), analysis_id),
+        )
+        cname = row["candidate_name"]
+    log_activity("status_overridden", f"Updated {cname} status to {new_status}", analysis_id, db_path)
+
+
+def check_duplicate_in_batch(
+    batch_id: str,
+    candidate_email: str,
+    candidate_name: str,
+    resume_hash: str,
+    db_path: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    """Prevent duplicate candidate records within the same screening batch."""
+    if not batch_id:
+        return None
+    with _db_session(db_path) as (conn, is_pg):
+        if resume_hash:
+            row = _execute(
+                conn,
+                is_pg,
+                "SELECT id, candidate_name FROM candidate_analyses WHERE batch_id = ? AND resume_hash = ? LIMIT 1",
+                (batch_id, resume_hash),
+            ).fetchone()
+            if row:
+                return dict(row)
+        if candidate_email:
+            row = _execute(
+                conn,
+                is_pg,
+                "SELECT id, candidate_name FROM candidate_analyses WHERE batch_id = ? AND LOWER(candidate_email) = LOWER(?) LIMIT 1",
+                (batch_id, candidate_email),
+            ).fetchone()
+            if row:
+                return dict(row)
+        if candidate_name:
+            row = _execute(
+                conn,
+                is_pg,
+                "SELECT id, candidate_name FROM candidate_analyses WHERE batch_id = ? AND LOWER(candidate_name) = LOWER(?) LIMIT 1",
+                (batch_id, candidate_name),
+            ).fetchone()
+            if row:
+                return dict(row)
+    return None
+
+
+def get_classification_thresholds(db_path: Optional[Path] = None) -> Dict[str, int]:
+    """Return persisted classification thresholds or defaults."""
+    with _db_session(db_path) as (conn, is_pg):
+        row = _execute(
+            conn,
+            is_pg,
+            "SELECT value FROM app_settings WHERE key = 'classification_thresholds'",
+        ).fetchone()
+    if row:
+        try:
+            parsed = json.loads(row["value"])
+            s_min = int(parsed.get("shortlist_min", DEFAULT_THRESHOLDS["shortlist_min"]))
+            r_min = int(parsed.get("review_min", DEFAULT_THRESHOLDS["review_min"]))
+            if 0 <= r_min < s_min <= 100:
+                return {"shortlist_min": s_min, "review_min": r_min}
+        except (ValueError, TypeError):
+            pass
+    return dict(DEFAULT_THRESHOLDS)
+
+
+def save_classification_thresholds(thresholds: Dict[str, int], db_path: Optional[Path] = None) -> None:
+    """Persist classification thresholds after validating 0 <= review_min < shortlist_min <= 100."""
+    s_min = int(thresholds["shortlist_min"])
+    r_min = int(thresholds["review_min"])
+    if not (0 <= r_min < s_min <= 100):
+        raise ValueError("Thresholds must satisfy 0 <= Review Required min < Shortlisted min <= 100.")
+    payload = json.dumps({"shortlist_min": s_min, "review_min": r_min})
+    with _db_session(db_path) as (conn, is_pg):
+        if is_pg:
+            _execute(
+                conn,
+                True,
+                """
+                INSERT INTO app_settings (key, value, updated_at)
+                VALUES ('classification_thresholds', ?, NOW())
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+                """,
+                (payload,),
+            )
+        else:
+            _execute(
+                conn,
+                False,
+                """
+                INSERT INTO app_settings (key, value, updated_at)
+                VALUES ('classification_thresholds', ?, datetime('now'))
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')
+                """,
+                (payload,),
+            )
+    log_activity(
+        "settings_updated",
+        f"Updated classification thresholds (Shortlisted >= {s_min}%, Review Required >= {r_min}%)",
+        None,
+        db_path,
+    )
+
+
 def get_dashboard_metrics(db_path: Optional[Path] = None) -> Dict[str, Any]:
     """Compute real-time dashboard metrics from persisted records."""
     analyses = list_candidate_analyses(db_path)
     jds = list_job_descriptions(db_path)
     total_candidates = len(analyses)
     total_jds = len(jds)
+    shortlisted_count = sum(1 for a in analyses if a.get("screening_status") == "Shortlisted")
+    review_required_count = sum(1 for a in analyses if a.get("screening_status") == "Review Required")
+    rejected_count = sum(1 for a in analyses if a.get("screening_status") == "Rejected")
     strong_matches = sum(1 for a in analyses if a["match_category"] == "Strong Match")
     moderate_matches = sum(1 for a in analyses if a["match_category"] == "Moderate Match")
     low_matches = sum(1 for a in analyses if a["match_category"] == "Low Match")
@@ -392,6 +604,9 @@ def get_dashboard_metrics(db_path: Optional[Path] = None) -> Dict[str, Any]:
     return {
         "total_candidates": total_candidates,
         "total_jds": total_jds,
+        "shortlisted_count": shortlisted_count,
+        "review_required_count": review_required_count,
+        "rejected_count": rejected_count,
         "strong_matches": strong_matches,
         "moderate_matches": moderate_matches,
         "low_matches": low_matches,

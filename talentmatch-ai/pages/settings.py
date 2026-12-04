@@ -1,7 +1,12 @@
 import streamlit as st
 
 from config import APP_VERSION, MAX_UPLOAD_MB, get_openai_model, is_openai_configured
-from database.db import get_scoring_weights, save_scoring_weights
+from database.db import (
+    get_classification_thresholds,
+    get_scoring_weights,
+    save_classification_thresholds,
+    save_scoring_weights,
+)
 from utils.validators import validate_scoring_weights
 
 
@@ -52,6 +57,40 @@ def render_settings() -> None:
             else:
                 save_scoring_weights(new_weights)
                 st.success("Scoring weights updated.")
+
+    st.markdown("---")
+    st.subheader("Configurable Classification Thresholds")
+    st.caption(
+        "Automatic workflow classification labels (screening aid only — recruiters can override any candidate manually)."
+    )
+    cur_thresh = get_classification_thresholds()
+    with st.form("thresholds_form"):
+        t1, t2 = st.columns(2)
+        s_min = t1.number_input(
+            "Shortlisted Minimum Score (%)",
+            min_value=1,
+            max_value=100,
+            value=cur_thresh["shortlist_min"],
+            step=5,
+        )
+        r_min = t2.number_input(
+            "Review Required Minimum Score (%)",
+            min_value=0,
+            max_value=99,
+            value=cur_thresh["review_min"],
+            step=5,
+        )
+        st.caption(
+            f"Current bands: **Shortlisted** ≥ {int(s_min)}% | "
+            f"**Review Required** {int(r_min)}%–{int(s_min) - 1}% | "
+            f"**Rejected** < {int(r_min)}%"
+        )
+        if st.form_submit_button("Save Classification Thresholds", type="primary"):
+            try:
+                save_classification_thresholds({"shortlist_min": int(s_min), "review_min": int(r_min)})
+                st.success("Classification thresholds updated.")
+            except ValueError as exc:
+                st.error(str(exc))
 
     st.markdown("---")
     st.subheader("Data Retention & Privacy")

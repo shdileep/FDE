@@ -35,10 +35,30 @@ talentmatch-ai/
 ```
 
 ## 5. Tech Stack
-- **Frontend:** Streamlit, Custom CSS, Plotly
-- **Backend:** Python 3.12+, PyMuPDF, pdfplumber, RapidFuzz, Pydantic
-- **AI Integration:** OpenAI Python SDK (Responses API, default `gpt-5.4-mini`)
-- **Storage:** SQLite (`database/talentmatch.db`)
+
+| Layer | Technology | Role in TalentMatch AI |
+| :--- | :--- | :--- |
+| **Frontend & UI** | Streamlit, Custom CSS, Plotly | Interactive 7-page recruiter workspace, match gauge, and analytics charts |
+| **Document Ingestion** | PyMuPDF (`fitz`), `pdfplumber` | Page-by-page PDF text extraction, fallback parsing, and scanned/malformed PDF detection |
+| **Matching & NLP** | Python Regex, RapidFuzz | Text normalization, synonym mapping, controlled fuzzy matching, and duplicate-skill prevention |
+| **AI & Validation** | OpenAI Python SDK (Responses API), Pydantic | Structured JSON reasoning (`gpt-5.4-mini` default), strict schema validation, and rule-based fallback |
+| **Persistence & Tests** | SQLite, `python-dotenv`, Pytest | Local history for analyses, JDs, and activity logs; 13 automated evaluation tests |
+
+## 6. Instant Rubrics & Highlights
+
+### Instant Scoring Rubric (100% Transparent)
+- **Required Skills (60%):** Core mandatory requirements from the JD.
+- **Preferred Skills (15%):** Nice-to-have skills (excluded & renormalized if omitted in JD).
+- **Experience Alignment (15%):** Explicit years of experience vs. JD minimum (never inferred from graduation dates).
+- **Project & Responsibility Alignment (10%):** Overlap between candidate projects/bullets and JD responsibilities.
+- **Evidence Points:** Exact or verified synonym match = **1.0 pt**, partial (skills-only mention without project/work proof) = **0.5 pt**, missing = **0.0 pt**.
+- **Match Categories:** `80–100%` **Strong Match** · `60–79%` **Moderate Match** · `< 60%` **Low Match**.
+
+### Instant Recruiter Highlights
+- **Color-Coded Evidence Cards:** Green (matched with exact resume snippet & section), Amber (partial evidence), Red (missing gaps).
+- **3 Tailored Screening Questions:** Grounded in missing required skills, partial matches, or unverified project claims.
+- **5-Line Recruiter Summary:** Ready to copy or export as TXT, Markdown, JSON, and Interview Kit.
+- **Zero-Key Resilience:** Runs end-to-end with deterministic Python logic even without an OpenAI API key.
 
 ## 6. Installation & Execution
 ```bash

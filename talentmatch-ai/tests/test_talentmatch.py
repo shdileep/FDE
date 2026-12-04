@@ -214,3 +214,71 @@ def test_valid_pdf_parsing_and_sqlite_persistence(tmp_path):
 
     ok_w, _ = validate_scoring_weights({"required_skills": 50, "preferred_skills": 20, "experience": 20, "project_alignment": 10})
     assert ok_w
+
+
+def test_13_three_way_classification_override_and_thresholds(tmp_path):
+    from database.db import (
+        check_duplicate_in_batch,
+        get_classification_thresholds,
+        save_classification_thresholds,
+        update_candidate_status,
+    )
+    from services.screening_pipeline import evaluate_resume_against_jd
+
+    db_file = tmp_path / "bulk.db"
+    init_db(db_file)
+
+    save_classification_thresholds({"shortlist_min": 75, "review_min": 50}, db_path=db_file)
+    thresh = get_classification_thresholds(db_path=db_file)
+    assert thresh == {"shortlist_min": 75, "review_min": 50}
+
+    jd = parse_job_description(_load_sample("sample_jd_backend.txt").decode("utf-8"))
+    jd_id = save_job_description(jd.job_title, jd.raw_text, jd.required_skills, jd.preferred_skills, db_path=db_file)
+
+    _, strong_rec = evaluate_resume_against_jd(
+        "sample_resume_backend.txt",
+        _load_sample("sample_resume_backend.txt"),
+        jd,
+        jd_id=jd_id,
+        thresholds=thresh,
+        batch_id="batch-1",
+        use_ai=False,
+    )
+    assert strong_rec["screening_status"] == "Shortlisted"
+    assert len(strong_rec["rubric"]) >= 4
+    assert len(strong_rec["questions"]) == 3
+
+    aid = save_candidate_analysis(strong_rec, db_path=db_file)
+    dup = check_duplicate_in_batch("batch-1", strong_rec["candidate_email"], strong_rec["candidate_name"], strong_rec["resume_hash"], db_path=db_file)
+    assert dup is not None
+
+    update_candidate_status(aid, "Review Required", "Manual check requested", db_path=db_file)
+    updated = get_candidate_analysis(aid, db_path=db_file)
+    assert updated["screening_status"] == "Review Required"
+    assert updated["status_overridden"] == 1
+
+    metrics = get_dashboard_metrics(db_path=db_file)
+    assert metrics["total_candidates"] == 1
+    assert metrics["review_required_count"] == 1
+
+
+def test_14_credibility_repetition_and_pdf_export():
+    from services.export_service import format_candidate_report_pdf
+    from services.screening_pipeline import evaluate_resume_against_jd
+
+    jd = parse_job_description(_load_sample("sample_jd_backend.txt").decode("utf-8"))
+    _, stuffed_rec = evaluate_resume_against_jd(
+        "sample_resume_keyword_stuffed.txt",
+        _load_sample("sample_resume_keyword_stuffed.txt"),
+        jd,
+        use_ai=False,
+    )
+    cred = stuffed_rec["credibility"]
+    assert cred["duplicate_phrases"]
+    assert cred["claims_to_verify"]
+    assert cred["missing_outcomes"]
+    assert cred["skills_only_mentions"]
+
+    pdf_bytes = format_candidate_report_pdf(stuffed_rec)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 500

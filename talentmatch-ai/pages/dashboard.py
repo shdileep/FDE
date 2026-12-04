@@ -1,29 +1,36 @@
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from database.db import get_dashboard_metrics, get_recent_activities, list_candidate_analyses
+from database.db import (
+    get_candidate_analysis,
+    get_dashboard_metrics,
+    get_recent_activities,
+    list_candidate_analyses,
+)
+from pages.candidate_report import render_candidate_report
 
 
 def render_dashboard() -> None:
     metrics = get_dashboard_metrics()
     analyses = list_candidate_analyses()
-    activities = get_recent_activities(limit=8)
+    activities = get_recent_activities(limit=6)
 
-    cols = st.columns(5)
+    # Three live metric cards at the top (Total Candidates, Shortlisted, Rejected)
+    cols = st.columns(3)
     metric_specs = [
-        ("Candidates Analyzed", str(metrics["total_candidates"])),
-        ("Job Descriptions", str(metrics["total_jds"])),
-        ("Strong Matches", str(metrics["strong_matches"])),
-        ("Average Match Score", f"{metrics['avg_score']:.1f}%"),
-        ("Questions Generated", str(metrics["total_questions"])),
+        ("Total Candidates", str(metrics["total_candidates"]), "Unique analyzed candidates"),
+        ("Shortlisted", str(metrics["shortlisted_count"]), "Meets shortlist threshold or approved"),
+        ("Rejected", str(metrics["rejected_count"]), "Below review threshold or rejected"),
     ]
-    for col, (label, val) in zip(cols, metric_specs):
+    for col, (label, val, sub) in zip(cols, metric_specs):
         with col:
             st.markdown(
                 f"""
                 <div class="tm-metric-card">
                     <div class="tm-metric-label">{label}</div>
                     <div class="tm-metric-value">{val}</div>
+                    <div style="font-size:0.78rem;color:#64748B;margin-top:4px;">{sub}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -33,62 +40,117 @@ def render_dashboard() -> None:
 
     if not analyses:
         st.info(
-            "No candidate analyses yet. Upload a candidate resume and paste a job description in **Resume Matcher** to run your first screening."
+            "No candidate analyses yet. Paste a Job Description and upload one or more resumes in **Bulk Screening** to run your first screening pipeline."
         )
-        if st.button("Analyze First Resume", type="primary"):
-            st.session_state["nav_page"] = "Resume Matcher"
+        if st.button("Start Bulk Screening", type="primary"):
+            st.session_state["nav_page"] = "Bulk Screening"
             st.rerun()
         return
 
-    left, right = st.columns([1.35, 1])
+    # Searchable, filterable Candidate Screening Table
+    st.subheader("Candidate Screening Table")
+    f1, f2, f3 = st.columns([1.8, 1, 1])
+    search_q = f1.text_input(
+        "Search Candidate",
+        placeholder="Search by name, email, phone, or role...",
+        key="dash_search",
+    ).strip().lower()
+    roles = ["All Roles"] + sorted({a["target_role"] for a in analyses})
+    role_filter = f2.selectbox("Filter by Job Role", roles, key="dash_role_filter")
+    status_filter = f3.selectbox(
+        "Filter by Status",
+        ["All Statuses", "Shortlisted", "Review Required", "Rejected"],
+        key="dash_status_filter",
+    )
 
+    filtered = [
+        a
+        for a in analyses
+        if (
+            not search_q
+            or search_q in a["candidate_name"].lower()
+            or search_q in a.get("candidate_email", "").lower()
+            or search_q in a.get("candidate_phone", "").lower()
+            or search_q in a.get("target_role", "").lower()
+        )
+        and (role_filter == "All Roles" or a["target_role"] == role_filter)
+        and (status_filter == "All Statuses" or a.get("screening_status") == status_filter)
+    ]
+
+    if filtered:
+        table_df = pd.DataFrame(
+            [
+                {
+                    "ID": a["id"],
+                    "Candidate": a["candidate_name"],
+                    "Email": a.get("candidate_email") or "—",
+                    "Phone": a.get("candidate_phone") or "—",
+                    "Job Role": a["target_role"],
+                    "Match Score": float(a["overall_score"]),
+                    "Status": a.get("screening_status", "Review Required"),
+                }
+                for a in filtered
+            ]
+        )
+
+        event = st.dataframe(
+            table_df.drop(columns=["ID"]),
+            use_container_width=True,
+            hide_index=True,
+            on_select="rerun",
+            selection_mode="single-row",
+            column_config={
+                "Match Score": st.column_config.ProgressColumn(
+                    "Match Score",
+                    format="%.1f%%",
+                    min_value=0,
+                    max_value=100,
+                ),
+            },
+        )
+        selected_rows = event.selection.rows if event and hasattr(event, "selection") else []
+        if selected_rows:
+            chosen_id = int(table_df.iloc[selected_rows[0]]["ID"])
+            st.session_state["dash_selected_id"] = chosen_id
+
+        # Quick selector fallback for accessibility
+        options_map = {
+            f"{a['candidate_name']} — {a['target_role']} ({a['overall_score']:.1f}% · {a.get('screening_status', 'Review Required')})": a["id"]
+            for a in filtered
+        }
+        sel_label = st.selectbox(
+            "Open Candidate Evaluation Report (or click a row above)",
+            ["— Select a candidate —"] + list(options_map.keys()),
+            key="dash_candidate_picker",
+        )
+        if sel_label != "— Select a candidate —":
+            st.session_state["dash_selected_id"] = options_map[sel_label]
+    else:
+        st.warning("No candidates match your current search or filters.")
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+
+    # Overview Charts & Recent Activity
+    left, right = st.columns([1.2, 1])
     with left:
-        st.subheader("Recent Candidate Analyses")
-        for item in analyses[:6]:
-            cat = item["match_category"]
-            badge_cls = (
-                "tm-badge-green"
-                if cat == "Strong Match"
-                else ("tm-badge-amber" if cat == "Moderate Match" else "tm-badge-red")
-            )
-            c1, c2 = st.columns([3.5, 1])
-            with c1:
-                st.markdown(
-                    f"""
-                    <div class="tm-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <strong>{item['candidate_name']}</strong>
-                            <span class="{badge_cls}">{item['overall_score']:.1f}% · {cat}</span>
-                        </div>
-                        <div style="font-size:0.82rem;color:#64748B;margin-top:4px;">
-                            Role: {item['target_role']} · Analyzed: {item['created_at'][:16]}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            with c2:
-                st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-                if st.button("View Details", key=f"dash_view_{item['id']}"):
-                    st.session_state["selected_analysis_id"] = item["id"]
-                    st.session_state["nav_page"] = "Resume Matcher"
-                    st.rerun()
-
-    with right:
-        st.subheader("Match Distribution")
+        st.subheader("Screening Status Breakdown")
         dist_data = {
-            "Category": ["Strong Match", "Moderate Match", "Low Match"],
-            "Count": [metrics["strong_matches"], metrics["moderate_matches"], metrics["low_matches"]],
+            "Status": ["Shortlisted", "Review Required", "Rejected"],
+            "Count": [
+                metrics["shortlisted_count"],
+                metrics["review_required_count"],
+                metrics["rejected_count"],
+            ],
         }
         fig = px.bar(
             dist_data,
-            x="Category",
+            x="Status",
             y="Count",
-            color="Category",
+            color="Status",
             color_discrete_map={
-                "Strong Match": "#16A34A",
-                "Moderate Match": "#D97706",
-                "Low Match": "#DC2626",
+                "Shortlisted": "#16A34A",
+                "Review Required": "#D97706",
+                "Rejected": "#DC2626",
             },
         )
         fig.update_layout(
@@ -100,9 +162,20 @@ def render_dashboard() -> None:
         )
         st.plotly_chart(fig, use_container_width=True)
 
-        st.subheader("Recent Activity")
+    with right:
+        st.subheader("Pipeline Summary")
+        st.metric("Average Match Score", f"{metrics['avg_score']:.1f}%")
+        st.metric("Review Required", str(metrics["review_required_count"]))
+        st.markdown("**Recent Activity**")
         if activities:
-            for act in activities[:5]:
+            for act in activities[:4]:
                 st.caption(f"• {act['description']} ({act['created_at'][:16]})")
         else:
             st.caption("No recent activity logged.")
+
+    # Render selected candidate full report if chosen
+    selected_id = st.session_state.get("dash_selected_id")
+    if selected_id:
+        record = get_candidate_analysis(int(selected_id))
+        if record:
+            render_candidate_report(record)
