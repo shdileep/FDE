@@ -10,7 +10,7 @@ Shubh AI combines a web-based Candidate & Enterprise portal experience with **Ta
 
 - **GitHub Repository:** [https://github.com/shdileep/FDE](https://github.com/shdileep/FDE)
 - **Live Streaming Link:** [https://fde-git-main-dileepgalla200056-2496s-projects.vercel.app/index.html](https://fde-git-main-dileepgalla200056-2496s-projects.vercel.app/index.html)
-- **Local App Entry:** Run `npm start` (or `streamlit run talentmatch-ai/app.py`) for the screening workspace, and serve the root HTML portals (`index.html`) for the web interface.
+- **Demo Video Link:** [https://drive.google.com/file/d/16dohi5FiBQ82Q-fMw4HfOUDq-U0XgBKW/view?usp=sharing](https://drive.google.com/file/d/16dohi5FiBQ82Q-fMw4HfOUDq-U0XgBKW/view?usp=sharing)
 
 ---
 
@@ -86,8 +86,12 @@ The platform supports a dual-backend persistence layer (`talentmatch-ai/database
 ## Project Features
 
 ### Web Portals (Root)
-- **Landing & Role Selection:** Branded Shubh AI landing page (`index.html`) and role router (`role-selection.html`).
-- **Candidate Flow:** Candidate login (`candidate-login.html`), signup (`candidate-signup.html`), and candidate dashboard (`candidate-portal.html`).
+- **Landing & Role Selection:** Branded Shubh AI landing page (`index.html`) with inline SVG partner badges and role router (`role-selection.html`).
+- **Candidate & Screening Portal (`candidate-portal.html`):**
+  - **Automatic Resume & JD Matcher:** Drag-and-drop PDF/TXT/MD/DOCX upload with automatic candidate name, target role, experience, and project extraction (no manual name/role/text entry required).
+  - **Color-Coded Score Bars & 3-Line Feedback:** Labeled Red (`<50%`), Orange (`50–74%`), and Green (`>=75%`) progress bars, plus structured **Strong / But / With** 3-line recruiter feedback and 3 targeted screening questions.
+  - **Analytics & Overall Pie Charts:** Candidate match & status bars, Strong vs. Missing skills charts, and an **Overall Candidates Analytics** section with pie/donut charts for Shortlist Breakdown, Matching vs. Missing Skills, and Candidate Fit Tiers.
+  - **Detailed View Report Modal:** Displays experience count, detected project bullets, score breakdown charts, skills ratio bar, and role/experience/project feedback.
 - **Enterprise Flow:** Recruiter/enterprise portal (`enterprise-portal.html`) integrated with Clerk authentication (`clerk-config.js`).
 
 ### TalentMatch AI Workspace (`talentmatch-ai/`)
