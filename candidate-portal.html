@@ -550,6 +550,32 @@
     </div>
   </div>
 </div>
+
+<!-- Analytics Charts Grid -->
+<div id="analyticsChartsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl p-5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] space-y-4">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div>
+        <h3 class="font-headline font-bold text-sm text-slate-950">Candidate Match &amp; Status Chart</h3>
+        <p class="text-[11px] text-slate-500">Score distribution across screened candidates (Green &ge;75%, Orange 50–74%, Red &lt;50%)</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-slate-400">bar_chart</span>
+    </div>
+    <div id="analyticsStatusSummary" class="flex flex-wrap gap-2 text-[11px]"></div>
+    <div id="analyticsCandidateChart" class="space-y-2.5"></div>
+  </div>
+
+  <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl p-5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] space-y-4">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div>
+        <h3 class="font-headline font-bold text-sm text-slate-950">Strong vs. Missing Skills Chart</h3>
+        <p class="text-[11px] text-slate-500">Most frequently matched strengths and recurring skill gaps across JDs</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-slate-400">donut_large</span>
+    </div>
+    <div id="analyticsSkillsChart" class="space-y-3"></div>
+  </div>
+</div>
 <!-- Recent Matches Table -->
 <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
 <div class="px-6 py-4 bg-gradient-to-r from-slate-50/80 via-white to-slate-50/60 border-b border-slate-200/80 flex items-center justify-between gap-4">
@@ -1099,7 +1125,7 @@
 <!-- ========================================================================= -->
 <!-- MODAL: RESUME SCREENING REPORT -->
 <div class="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs hidden items-center justify-center p-4" id="screeningReportModal">
-  <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-6 sm:p-7 space-y-5">
+  <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-6 sm:p-7 space-y-5">
     <div class="flex items-start justify-between border-b border-slate-100 pb-4 gap-3">
       <div>
         <div class="flex items-center gap-2">
@@ -1118,6 +1144,21 @@
           <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
+    </div>
+
+    <!-- Experience & Projects Quick Metrics -->
+    <div id="srModalMetricsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+    <!-- Visual Charts & Score Breakdown -->
+    <div id="srModalCharts" class="space-y-3"></div>
+
+    <!-- Detailed Role + Experience + Projects Feedback -->
+    <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70 space-y-2.5">
+      <div class="text-xs font-headline font-bold text-slate-900 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-slate-700">analytics</span>
+        <span>Detailed Feedback (Role, Experience &amp; Projects)</span>
+      </div>
+      <div id="srModalDetailedFeedback" class="space-y-2 text-xs text-slate-700 leading-relaxed"></div>
     </div>
 
     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed" id="srModalSummary"></div>
@@ -4910,6 +4951,29 @@ Requirements:
     return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Review Required</span>';
   }
 
+  function extractExperienceAndProjects(resumeText) {
+    const text = (resumeText || '').trim();
+    const yearMatches = Array.from(text.matchAll(/\b(\d{1,2})\+?\s*(?:years?|yrs?)\b/gi))
+      .map(m => parseInt(m[1], 10))
+      .filter(n => !Number.isNaN(n) && n > 0 && n <= 45);
+    const expYears = yearMatches.length ? Math.max(...yearMatches) : 0;
+    const expYearsText = expYears > 0 ? `${expYears}+ yrs` : 'Not specified';
+
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const projectLines = lines.filter(l =>
+      /^[-•*]\s*/.test(l) ||
+      /\b(built|developed|architected|designed|implemented|deployed|led|created|engineered|project)\b/i.test(l)
+    ).filter(l => l.length >= 20 && !/@/.test(l));
+
+    const uniqueProjects = Array.from(new Set(projectLines.map(l => l.replace(/^[-•*]\s*/, '').trim()))).slice(0, 6);
+    return {
+      expYears,
+      expYearsText,
+      projectCount: uniqueProjects.length,
+      projectHighlights: uniqueProjects
+    };
+  }
+
   function extractRoleFromJd(jdText) {
     const text = (jdText || '').trim();
     if (!text) return 'Target Role';
@@ -5136,6 +5200,8 @@ Requirements:
       }
     ];
 
+    const expInfo = extractExperienceAndProjects(resumeText);
+
     const record = {
       id: 'SCR-' + Date.now(),
       createdAt: new Date().toISOString(),
@@ -5148,6 +5214,13 @@ Requirements:
       resumeText: resumeText.slice(0, 4000),
       jdText: jdText.slice(0, 4000),
       matchScore: rawScore,
+      skillPct,
+      expPct,
+      rolePct,
+      expYears: expInfo.expYears,
+      expYearsText: expInfo.expYearsText,
+      projectCount: expInfo.projectCount,
+      projectHighlights: expInfo.projectHighlights,
       status,
       matchedSkills,
       missingSkills,
@@ -5223,11 +5296,103 @@ Requirements:
     document.getElementById('srModalRole').innerText = `${rec.targetRole || 'Target Role'} • ${rec.resumeFileName || 'Resume'}${rec.candidateEmail ? ' • ' + rec.candidateEmail : ''}`;
     document.getElementById('srModalScore').innerText = `${rec.matchScore}%`;
     document.getElementById('srModalSummary').innerText = rec.summary || '';
-    document.getElementById('srModalMatched').innerHTML = (rec.matchedSkills || []).length
-      ? rec.matchedSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+
+    const matched = rec.matchedSkills || [];
+    const missing = rec.missingSkills || [];
+    const totalSkills = matched.length + missing.length;
+    const skillPct = typeof rec.skillPct === 'number'
+      ? rec.skillPct
+      : (totalSkills > 0 ? Math.round((matched.length / totalSkills) * 100) : rec.matchScore);
+
+    const parsedExp = extractExperienceAndProjects(rec.resumeText || '');
+    const expYearsText = rec.expYearsText || parsedExp.expYearsText;
+    const expYears = typeof rec.expYears === 'number' ? rec.expYears : parsedExp.expYears;
+    const projectCount = typeof rec.projectCount === 'number' ? rec.projectCount : parsedExp.projectCount;
+    const projectHighlights = Array.isArray(rec.projectHighlights) && rec.projectHighlights.length
+      ? rec.projectHighlights
+      : parsedExp.projectHighlights;
+
+    const expPct = typeof rec.expPct === 'number'
+      ? rec.expPct
+      : Math.min(100, (expYears > 0 ? 65 : 30) + ((rec.resumeText || '').length > 400 ? 25 : 10) + (rec.candidateEmail ? 10 : 0));
+    const rolePct = typeof rec.rolePct === 'number' ? rec.rolePct : rec.matchScore;
+
+    const metricsRow = document.getElementById('srModalMetricsRow');
+    if (metricsRow) {
+      metricsRow.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Experience</div>
+          <div class="font-headline font-bold text-base text-slate-950 mt-0.5">${escapeHtml(expYearsText)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Projects / Bullets</div>
+          <div class="font-headline font-bold text-base text-slate-950 mt-0.5">${projectCount} detected</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-semibold">Strong Skills</div>
+          <div class="font-headline font-bold text-base text-emerald-800 mt-0.5">${matched.length} matched</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80">
+          <div class="text-[10px] uppercase tracking-wider text-amber-700 font-semibold">Missing Skills</div>
+          <div class="font-headline font-bold text-base text-amber-800 mt-0.5">${missing.length} gaps</div>
+        </div>
+      `;
+    }
+
+    const chartsEl = document.getElementById('srModalCharts');
+    if (chartsEl) {
+      const matchedShare = totalSkills > 0 ? Math.round((matched.length / totalSkills) * 100) : 0;
+      const missingShare = totalSkills > 0 ? 100 - matchedShare : 0;
+      chartsEl.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${renderScoreBarsHtml([
+            { label: 'Overall Match Score', pct: rec.matchScore, detail: `Status: ${rec.status}` },
+            { label: 'Skills Coverage', pct: skillPct, detail: `${matched.length} of ${totalSkills} JD skills matched` },
+            { label: 'Experience & Depth', pct: expPct, detail: `Detected experience: ${expYearsText}` },
+            { label: 'Role Alignment', pct: rolePct, detail: `Fit for ${rec.targetRole || 'Target Role'}` }
+          ])}
+        </div>
+        <div class="p-3.5 rounded-2xl border border-slate-200/90 bg-white space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-headline font-bold text-slate-900">Strong vs. Missing Skills Ratio</span>
+            <span class="text-[11px] font-semibold text-slate-600">${matched.length} Strong (${matchedShare}%) • ${missing.length} Missing (${missingShare}%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+            <div class="h-full bg-emerald-500 transition-all duration-500" style="width: ${matchedShare}%"></div>
+            <div class="h-full bg-rose-500 transition-all duration-500" style="width: ${missingShare}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    const feedbackEl = document.getElementById('srModalDetailedFeedback');
+    if (feedbackEl) {
+      const strongList = matched.length ? matched.slice(0, 5).join(', ') : 'general background alignment';
+      const missingList = missing.length ? missing.slice(0, 5).join(', ') : 'no critical tracked JD gaps';
+      const projSample = projectHighlights.length
+        ? projectHighlights.slice(0, 2).map(p => `"${p.slice(0, 95)}${p.length > 95 ? '...' : ''}"`).join(' | ')
+        : 'no explicit project bullets extracted';
+      feedbackEl.innerHTML = `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/80">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">Strong</span>
+          <span>For <strong>${escapeHtml(rec.targetRole || 'this role')}</strong>, ${escapeHtml(rec.candidateName || 'the candidate')} demonstrates clear strengths in <strong>${escapeHtml(strongList)}</strong>.</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/80">
+          <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold shrink-0">Missing</span>
+          <span>${missing.length ? `Gaps identified in <strong>${escapeHtml(missingList)}</strong> — probe these during the screening call.` : `All tracked JD skills are covered (${escapeHtml(missingList)}).`}</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/80">
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-bold shrink-0">Exp &amp; Projects</span>
+          <span>Experience detected: <strong>${escapeHtml(expYearsText)}</strong> across <strong>${projectCount}</strong> project/impact bullets (${escapeHtml(projSample)}). Overall recommendation: <strong>${escapeHtml(rec.status)}</strong> (${rec.matchScore}%).</span>
+        </div>
+      `;
+    }
+
+    document.getElementById('srModalMatched').innerHTML = matched.length
+      ? matched.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
       : '<span class="text-xs text-slate-400">None</span>';
-    document.getElementById('srModalMissing').innerHTML = (rec.missingSkills || []).length
-      ? rec.missingSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
+    document.getElementById('srModalMissing').innerHTML = missing.length
+      ? missing.map(s => `<span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
       : '<span class="text-xs text-emerald-700 font-medium">No skill gaps flagged</span>';
     document.getElementById('srModalQuestions').innerHTML = (rec.questions || []).map((q, idx) =>
       `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong class="text-slate-950">Q${idx + 1}:</strong> ${escapeHtml(q)}</div>`
@@ -5350,6 +5515,79 @@ Requirements:
       if (rateBar) rateBar.style.width = '0%';
       if (successEl) successEl.innerText = '0';
       if (unsuccessEl) unsuccessEl.innerText = '0';
+    }
+
+    // 1b. Update Analytics Charts Grid
+    const statusSummaryEl = document.getElementById('analyticsStatusSummary');
+    const candChartEl = document.getElementById('analyticsCandidateChart');
+    const skillsChartEl = document.getElementById('analyticsSkillsChart');
+    if (statusSummaryEl && candChartEl && skillsChartEl) {
+      if (screenings.length === 0) {
+        statusSummaryEl.innerHTML = '';
+        candChartEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Screen candidates in Resume Matcher to view match score charts.</div>';
+        skillsChartEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Skill strengths and gaps will appear here after your first screening.</div>';
+      } else {
+        const sCount = screenings.filter(r => r.status === 'Shortlisted').length;
+        const rCount = screenings.filter(r => r.status === 'Review Required').length;
+        const xCount = screenings.filter(r => r.status === 'Rejected').length;
+        statusSummaryEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Shortlisted: ${sCount}</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Review Required: ${rCount}</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Rejected: ${xCount}</span>
+        `;
+
+        candChartEl.innerHTML = screenings.slice(0, 6).map(r => {
+          const c = getBarColorClasses(r.matchScore || 0);
+          return `
+            <div class="space-y-1 cursor-pointer group" onclick="openScreeningReportModal('${r.id}')" title="Click to view full report">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-800 group-hover:text-slate-950 truncate">${escapeHtml(r.candidateName)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.targetRole)}</span></span>
+                <span class="font-headline font-bold ${c.text} shrink-0">${r.matchScore}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full ${c.bar} transition-all duration-500" style="width: ${r.matchScore}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const matchedCounts = {};
+        const missingCounts = {};
+        screenings.forEach(r => {
+          (r.matchedSkills || []).forEach(s => { matchedCounts[s] = (matchedCounts[s] || 0) + 1; });
+          (r.missingSkills || []).forEach(s => { missingCounts[s] = (missingCounts[s] || 0) + 1; });
+        });
+        const topMatched = Object.entries(matchedCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const topMissing = Object.entries(missingCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const maxSkillCount = Math.max(1, ...topMatched.map(x => x[1]), ...topMissing.map(x => x[1]));
+
+        skillsChartEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Top Strong Skills</div>
+            ${topMatched.length ? topMatched.map(([skill, cnt]) => `
+              <div class="flex items-center gap-2 text-xs">
+                <span class="w-28 truncate font-medium text-slate-700">${escapeHtml(skill)}</span>
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${Math.round((cnt / maxSkillCount) * 100)}%"></div>
+                </div>
+                <span class="w-6 text-right font-semibold text-emerald-700">${cnt}</span>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400">No matched skills recorded yet.</p>'}
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Top Missing / Gap Skills</div>
+            ${topMissing.length ? topMissing.map(([skill, cnt]) => `
+              <div class="flex items-center gap-2 text-xs">
+                <span class="w-28 truncate font-medium text-slate-700">${escapeHtml(skill)}</span>
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: ${Math.round((cnt / maxSkillCount) * 100)}%"></div>
+                </div>
+                <span class="w-6 text-right font-semibold text-rose-700">${cnt}</span>
+              </div>
+            `).join('') : '<p class="text-xs text-emerald-700">No recurring skill gaps detected.</p>'}
+          </div>
+        `;
+      }
     }
 
     // 2. Update Overview Recent Matches Table
