@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shubh AI</title>
+  <link rel="icon" type="image/png" href="shubh-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="clerk-config.js"></script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #FDFCFC;
+      color: #181B25;
+    }
+    .clerk-host .cl-rootBox,
+    .clerk-host .cl-cardBox {
+      width: 100% !important;
+      box-shadow: none !important;
+    }
+    .clerk-host .cl-card {
+      box-shadow: none !important;
+      border: none !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    .clerk-host .cl-footer,
+    .clerk-host .cl-footerAction {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between bg-[#FDFCFC] select-none">
+
+  <!-- Minimal Top Bar -->
+  <header class="w-full px-6 sm:px-10 h-16 flex items-center justify-between shrink-0 border-b border-[#EBE8E4] bg-white/80 backdrop-blur-md">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <img src="shubh-logo.png" alt="Shubh AI" class="w-7 h-7 rounded-lg object-contain">
+      <span class="font-bold text-[19px] tracking-[-0.03em] text-black">Shubh AI</span>
+    </a>
+    <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#666666] hover:text-black transition-colors">
+      <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+      <span>Back to home</span>
+    </a>
+  </header>
+
+  <!-- Centered Single-Page Unscrolled Auth Card -->
+  <main class="flex-1 flex items-center justify-center px-4 py-3 overflow-hidden">
+    <div class="w-full max-w-[430px] bg-white rounded-[24px] border border-[#EBE8E4] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.1)] p-6 sm:p-7 flex flex-col gap-4">
+
+      <!-- Heading + Mode Switcher -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 id="authHeading" class="text-xl font-bold tracking-[-0.025em] text-black">Welcome back, Recruiter</h1>
+          <p id="authSubheading" class="text-xs text-[#666666] mt-0.5">Screen resumes in seconds with Clerk</p>
+        </div>
+        <div class="inline-flex p-1 rounded-full bg-[#F5F4F2] border border-[#EBE8E4] shrink-0">
+          <button id="tabLogin" type="button" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition-all cursor-pointer">
+            Log in
+          </button>
+          <button id="tabSignup" type="button" onclick="setAuthMode('signup')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#666666] hover:text-black transition-all cursor-pointer">
+            Sign up
+          </button>
+        </div>
+      </div>
+
+      <!-- Clerk Native Mount Container (used when Publishable Key is set) -->
+      <div id="clerkMountWrap" class="hidden clerk-host max-h-[62vh] overflow-y-auto">
+        <div id="clerkAuthMount"></div>
+      </div>
+
+      <!-- Custom Single-Page Unscrolled Auth UI (active when Clerk key is being configured or using direct Clerk OAuth/email flow) -->
+      <div id="customAuthWrap" class="flex flex-col gap-3.5">
+        <!-- Continue with Google (Clerk OAuth) -->
+        <button id="googleAuthBtn" type="button" onclick="handleGoogleAuth()" class="w-full h-11 rounded-full border border-[#E2DFDA] bg-white hover:bg-[#F8F7F5] text-[#181B25] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-[#EBE8E4]"></div>
+          <span class="text-[11px] font-medium text-[#8A8A8A] uppercase tracking-wider">or with email</span>
+          <div class="h-px flex-1 bg-[#EBE8E4]"></div>
+        </div>
+
+        <form id="authForm" onsubmit="handleEmailAuth(event)" class="flex flex-col gap-3">
+          <div id="nameFieldWrap" class="hidden">
+            <label for="fullNameInput" class="block text-[11px] font-semibold text-[#555555] mb-1">Full name</label>
+            <input id="fullNameInput" type="text" placeholder="Priya Sharma" class="w-full h-10 px-3.5 rounded-xl border border-[#E2DFDA] bg-[#FDFCFC] text-xs text-black placeholder:text-[#A0A0A0] focus:outline-none focus:border-black transition-colors">
+          </div>
+
+          <div>
+            <label for="emailInput" class="block text-[11px] font-semibold text-[#555555] mb-1">Work email</label>
+            <input id="emailInput" type="email" required placeholder="recruiter@company.com" class="w-full h-10 px-3.5 rounded-xl border border-[#E2DFDA] bg-[#FDFCFC] text-xs text-black placeholder:text-[#A0A0A0] focus:outline-none focus:border-black transition-colors">
+          </div>
+
+          <div>
+            <label for="passwordInput" class="block text-[11px] font-semibold text-[#555555] mb-1">Password</label>
+            <input id="passwordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full h-10 px-3.5 rounded-xl border border-[#E2DFDA] bg-[#FDFCFC] text-xs text-black placeholder:text-[#A0A0A0] focus:outline-none focus:border-black transition-colors">
+          </div>
+
+          <p id="authErrorMsg" class="hidden text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+          <button id="authSubmitBtn" type="submit" class="w-full h-11 rounded-full bg-black hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer mt-0.5">
+            <span id="authSubmitText">Log in to Workspace</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full px-6 py-3 text-center text-[11px] text-[#8A8A8A] shrink-0">
+    Secured by Clerk · Candidate Portal <span class="font-medium text-[#666666]">Coming Soon</span>
+  </footer>
+
+  <script>
+    let currentMode = 'login';
+    let clerkInstance = null;
+
+    function setAuthMode(mode) {
+      currentMode = mode;
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const nameWrap = document.getElementById('nameFieldWrap');
+      const heading = document.getElementById('authHeading');
+      const subheading = document.getElementById('authSubheading');
+      const submitText = document.getElementById('authSubmitText');
+      const err = document.getElementById('authErrorMsg');
+      if (err) err.classList.add('hidden');
+
+      if (mode === 'login') {
+        tabLogin.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition-all cursor-pointer';
+        tabSignup.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#666666] hover:text-black transition-all cursor-pointer';
+        nameWrap.classList.add('hidden');
+        heading.textContent = 'Welcome back, Recruiter';
+        subheading.textContent = 'Screen resumes in seconds with Clerk';
+        submitText.textContent = 'Log in to Workspace';
+      } else {
+        tabSignup.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition-all cursor-pointer';
+        tabLogin.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#666666] hover:text-black transition-all cursor-pointer';
+        nameWrap.classList.remove('hidden');
+        heading.textContent = 'Create recruiter account';
+        subheading.textContent = 'Start screening candidates in seconds';
+        submitText.textContent = 'Create Recruiter Account';
+      }
+
+      if (clerkInstance) {
+        mountClerkComponent();
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function mountClerkComponent() {
+      const mountEl = document.getElementById('clerkAuthMount');
+      if (!clerkInstance || !mountEl) return;
+      clerkInstance.unmountSignIn(mountEl);
+      clerkInstance.unmountSignUp(mountEl);
+
+      const appearance = {
+        layout: {
+          unsafe_disableDevelopmentModeWarnings: true
+        },
+        elements: {
+          footer: { display: 'none' },
+          footerAction: { display: 'none' }
+        },
+        variables: {
+          colorPrimary: '#000000',
+          colorText: '#181B25',
+          fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+          borderRadius: '14px'
+        }
+      };
+
+      if (currentMode === 'login') {
+        clerkInstance.mountSignIn(mountEl, {
+          appearance,
+          fallbackRedirectUrl: 'candidate-portal.html',
+          signUpUrl: '#signup'
+        });
+      } else {
+        clerkInstance.mountSignUp(mountEl, {
+          appearance,
+          fallbackRedirectUrl: 'candidate-portal.html',
+          signInUrl: '#login'
+        });
+      }
+    }
+
+    async function initClerk() {
+      if (!window.isClerkConfigured || !window.isClerkConfigured()) return;
+
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-clerk-publishable-key', window.SHUBH_CLERK_PUBLISHABLE_KEY);
+
+      script.onload = async () => {
+        try {
+          clerkInstance = window.Clerk;
+          await clerkInstance.load();
+
+          if (clerkInstance.user) {
+            window.location.href = 'candidate-portal.html';
+            return;
+          }
+
+          document.getElementById('customAuthWrap').classList.add('hidden');
+          document.getElementById('clerkMountWrap').classList.remove('hidden');
+          mountClerkComponent();
+        } catch (err) {
+          showAuthError('Could not initialize Clerk: ' + (err.message || err));
+        }
+      };
+
+      script.onerror = () => {
+        showAuthError('Failed to load Clerk SDK. Check your network connection.');
+      };
+
+      document.head.appendChild(script);
+    }
+
+    async function handleGoogleAuth() {
+      if (clerkInstance && clerkInstance.client) {
+        await clerkInstance.client.signIn.authenticateWithRedirect({
+          strategy: 'oauth_google',
+          redirectUrl: window.location.origin + '/auth.html',
+          redirectUrlComplete: window.location.origin + '/candidate-portal.html'
+        });
+        return;
+      }
+      // Local preview fallback when Clerk Publishable Key isn't saved yet
+      localStorage.setItem('shubh_recruiter_session', JSON.stringify({
+        name: 'Recruiter (Google)',
+        email: 'recruiter@company.com',
+        provider: 'google'
+      }));
+      window.location.href = 'candidate-portal.html';
+    }
+
+    function handleEmailAuth(e) {
+      e.preventDefault();
+      const email = (document.getElementById('emailInput').value || '').trim();
+      const name = (document.getElementById('fullNameInput').value || '').trim() || email.split('@')[0];
+      localStorage.setItem('shubh_recruiter_session', JSON.stringify({
+        name,
+        email,
+        provider: 'email'
+      }));
+      window.location.href = 'candidate-portal.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#signup') setAuthMode('signup');
+      initClerk();
+    });
+  </script>
+</body>
+</html>

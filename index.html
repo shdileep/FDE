@@ -1,0 +1,1273 @@
+<!DOCTYPE html><html lang="en" style=""><head>
+<title>Shubh AI</title>
+<link rel="icon" type="image/png" href="shubh-logo.png">
+<link rel="shortcut icon" type="image/png" href="shubh-logo.png">
+<link rel="apple-touch-icon" href="shubh-logo.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head><body class="bg-[#FDFCFC] font-body-md text-body-md text-[#181B25] antialiased relative min-h-screen selection:bg-black selection:text-white"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+  @layer base {
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+    @media (min-width: 1024px) and (min-height: 750px) {
+      html {
+        scroll-snap-type: y proximity;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    input:focus::placeholder, textarea:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    main > :first-child {
+      margin-top: 0 !important;
+    }
+    main > :last-child {
+      margin-bottom: 0 !important;
+    }
+  }
+
+  .snap-section {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: auto;
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  @media (min-width: 1024px) and (min-height: 750px) {
+    .snap-section {
+      scroll-snap-align: start;
+      min-height: calc(100vh - 5rem);
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+  }
+
+  footer {
+    scroll-snap-align: end;
+  }
+
+  /* Bi-directional Scroll Reveal Styles (Smooth, non-janky, re-triggers every pass) */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: blur(2px);
+    transition:
+      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
+  }
+
+  /* Element exited above viewport -> enters smoothly from top when scrolling up */
+  .scroll-reveal[data-scroll-from="top"] {
+    transform: translate3d(0, -22px, 0) scale(0.985);
+  }
+
+  /* Element exited below viewport -> enters smoothly from bottom when scrolling down */
+  .scroll-reveal[data-scroll-from="bottom"] {
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+
+  /* Soft optical reveal for large media frames */
+  .scroll-reveal-media {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+    transition:
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .scroll-reveal-media[data-scroll-from="top"] {
+    transform: translate3d(0, -24px, 0) scale(0.97);
+  }
+
+  .scroll-reveal-media[data-scroll-from="bottom"] {
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+
+  /* Active visible state */
+  .scroll-reveal.is-visible,
+  .scroll-reveal-media.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+
+  /* Subtle Stagger Delays (only applied when entering, cleared on exit for crisp reset) */
+  .scroll-reveal.is-visible.stagger-1,
+  .scroll-reveal-media.is-visible.stagger-1 { transition-delay: 0.06s; }
+  .scroll-reveal.is-visible.stagger-2,
+  .scroll-reveal-media.is-visible.stagger-2 { transition-delay: 0.13s; }
+  .scroll-reveal.is-visible.stagger-3,
+  .scroll-reveal-media.is-visible.stagger-3 { transition-delay: 0.20s; }
+  .scroll-reveal.is-visible.stagger-4,
+  .scroll-reveal-media.is-visible.stagger-4 { transition-delay: 0.27s; }
+  .scroll-reveal.is-visible.stagger-5,
+  .scroll-reveal-media.is-visible.stagger-5 { transition-delay: 0.34s; }
+  .scroll-reveal.is-visible.stagger-6,
+  .scroll-reveal-media.is-visible.stagger-6 { transition-delay: 0.41s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-reveal,
+    .scroll-reveal-media {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      transition: none !important;
+    }
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes floatMedium {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 4s ease-in-out infinite;
+  }
+
+  .animate-float-medium {
+    animation: floatMedium 3.5s ease-in-out infinite;
+  }
+
+  .animate-float-card {
+    animation: floatCard 3s ease-in-out infinite;
+  }
+
+  /* Partnerships Right-to-Left Marquee */
+  @keyframes partnerMarqueeRTL {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .partner-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: partnerMarqueeRTL 32s linear infinite;
+  }
+
+  .partner-marquee-wrap:hover .partner-marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* RenoCred-inspired Expandable Card Deck */
+  .zavran-deck-card {
+    transition: flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.35s ease,
+                transform 0.35s ease;
+  }
+
+  @media (min-width: 1024px) {
+    .zavran-deck-card {
+      flex: 0 0 76px;
+      height: 510px;
+      cursor: pointer;
+    }
+    .zavran-deck-card.is-active {
+      flex: 1 1 0%;
+      cursor: default;
+    }
+    .zavran-deck-card .deck-expanded {
+      display: none;
+    }
+    .zavran-deck-card.is-active .deck-expanded {
+      display: flex;
+    }
+    .zavran-deck-card .deck-collapsed {
+      display: flex;
+    }
+    .zavran-deck-card.is-active .deck-collapsed {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .zavran-deck-card .deck-collapsed {
+      display: flex;
+    }
+    .zavran-deck-card.is-active .deck-collapsed {
+      display: none;
+    }
+    .zavran-deck-card .deck-expanded {
+      display: none;
+    }
+    .zavran-deck-card.is-active .deck-expanded {
+      display: flex;
+    }
+  }
+
+  .deck-vertical-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  /* ElevenLabs Studio Design System Tokens & Precision Aesthetics */
+  :root {
+    --el-bg: #FDFCFC;
+    --el-card-bg: #FFFFFF;
+    --el-border: #EBE8E4;
+    --el-border-subtle: #F0EEEA;
+    --el-text-main: #000000;
+    --el-text-muted: #666666;
+    --el-text-subtle: #8A8A8A;
+    --el-accent-blue: #2B7FFF;
+    --el-pill-border: #EBE8E4;
+  }
+  
+  body, html {
+    background-color: var(--el-bg) !important;
+    color: var(--el-text-main) !important;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  .font-brand {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+
+  .el-card {
+    background-color: #FFFFFF;
+    border: 1px solid #EBE8E4;
+    border-radius: 20px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.03);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .el-card:hover {
+    border-color: #D7D2CC;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Exact ElevenLabs Pill Tag: outline pill badge + crisp text */
+  .el-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 10px 2px 3px;
+    border-radius: 9999px;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    font-size: 13px;
+    font-weight: 400;
+    color: #4A4A4A;
+    line-height: 1.4;
+  }
+
+  .el-pill-badge .sub-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    border: 1px solid #E5E5E5;
+    font-size: 11px;
+    font-weight: 500;
+    color: #666666;
+    background-color: #FAFAFA;
+  }
+
+  .el-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: 9999px;
+    background-color: #000000;
+    color: #FFFFFF !important;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .el-btn-primary:hover {
+    background-color: #222222;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .el-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 9999px;
+    background-color: #FFFFFF;
+    color: #000000 !important;
+    border: 1px solid #E5E5E5;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: all 0.2s ease;
+  }
+
+  .el-btn-secondary:hover {
+    background-color: #F8F7F6;
+    border-color: #D4D4D4;
+  }
+
+  .el-timeline-track {
+    background: #FDFCFC;
+    border: 1px solid #EBE8E4;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 4px;
+  }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary": "#ffffff",
+            "surface": "#faf9ff",
+            "on-primary-container": "#fffbff",
+            "outline-variant": "#c7c4d7",
+            "tertiary": "#712ae2",
+            "tertiary-fixed-dim": "#d2bbff",
+            "on-error": "#ffffff",
+            "secondary": "#006398",
+            "inverse-primary": "#c0c1ff",
+            "surface-dim": "#d7d9e7",
+            "surface-bright": "#faf9ff",
+            "on-secondary-fixed-variant": "#004b73",
+            "surface-tint": "#494bd6",
+            "error": "#ba1a1a",
+            "surface-container-high": "#e5e8f5",
+            "primary": "#4648d4",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#464554",
+            "on-secondary-container": "#00476e",
+            "inverse-surface": "#2c303a",
+            "surface-variant": "#dfe2ef",
+            "on-primary": "#ffffff",
+            "surface-container": "#ebedfb",
+            "surface-container-highest": "#dfe2ef",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed": "#25005a",
+            "on-tertiary-container": "#fffbff",
+            "on-error-container": "#93000a",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#93ccff",
+            "inverse-on-surface": "#eef0fe",
+            "surface-container-low": "#f1f3ff",
+            "on-surface": "#181b25",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-background": "#181b25",
+            "background": "#faf9ff",
+            "on-primary-fixed": "#07006c",
+            "secondary-fixed": "#cce5ff",
+            "secondary-container": "#5bb8fe",
+            "primary-fixed": "#e1e0ff",
+            "on-tertiary-fixed-variant": "#5a00c6",
+            "tertiary-fixed": "#eaddff",
+            "primary-container": "#6063ee",
+            "tertiary-container": "#8a4cfc",
+            "outline": "#767586",
+            "on-secondary-fixed": "#001d31"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "4rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "margin-mobile": "1.25rem",
+            "space-xl": "2.5rem",
+            "gutter-tablet": "1.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "margin-tablet": "2rem",
+            "gutter-mobile": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "display-xl-mobile": ["Plus Jakarta Sans"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "display-xl": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-mono": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "display-xl-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.015em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "display-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    };
+  </script>
+
+
+<!-- Interactive Dynamic Living WebGL Shader Background -->
+<!-- Clean Minimal Background -->
+<!-- Sticky Frosted Glass Navigation Header -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#FDFCFC]/90 backdrop-blur-md border-b border-[#EBE8E4] transition-all duration-300">
+<div class="h-20 w-full px-gutter md:px-margin-tablet lg:px-margin flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<a class="flex items-center gap-2 group" data-path="product" href="#product">
+<img alt="Shubh AI Logo" class="w-7 h-7 rounded-lg object-contain transition-transform group-hover:scale-105" src="shubh-logo.png">
+<span class="font-brand text-[21px] font-semibold text-black tracking-[-0.03em] group-hover:opacity-80 transition-opacity">Shubh AI</span>
+
+</a>
+
+</div>
+<nav class="hidden lg:flex items-center gap-8" id="desktop-nav">
+<a class="nav-link font-brand text-[13px] font-medium text-[#555555] hover:text-black transition-colors" data-section="solutions" href="#solutions">Features</a>
+<a class="nav-link font-brand text-[13px] font-medium text-[#555555] hover:text-black transition-colors" data-section="how-it-works" href="#how-it-works">How It Works</a>
+<a class="nav-link font-brand text-[13px] font-medium text-[#555555] hover:text-black transition-colors" data-section="for-companies" href="#for-companies">For Recruiters</a>
+<a class="nav-link font-brand text-[13px] font-medium text-[#555555] hover:text-black transition-colors" data-section="stories" href="#stories">Use Cases</a>
+</nav>
+<div class="hidden md:flex items-center gap-space-md">
+<a class="el-btn-primary" data-path="get-started" href="auth.html">
+<span>Get Started</span>
+<span class="material-symbols-outlined text-sm leading-none">arrow_forward</span>
+</a>
+</div>
+<div class="flex items-center gap-space-sm lg:hidden">
+<a class="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-black text-white text-xs font-medium shadow-sm" href="auth.html">Get Started</a>
+<button id="mobile-menu-btn" aria-label="Toggle Navigation" class="p-2 rounded-lg text-neutral-600 hover:text-black hover:bg-neutral-100 transition-colors focus:outline-none" type="button">
+<span class="material-symbols-outlined" id="mobile-menu-icon">menu</span>
+</button>
+</div>
+</div>
+<!-- Mobile Dropdown Menu -->
+<div id="mobile-menu-dropdown" class="hidden lg:hidden w-full bg-white/95 backdrop-blur-xl border-b border-slate-900/[0.08] shadow-lg px-gutter py-4 flex-col gap-3">
+  <a class="mobile-nav-link py-2 text-sm font-medium text-neutral-600 hover:text-black" href="#solutions">Features</a>
+  <a class="mobile-nav-link py-2 text-sm font-medium text-neutral-600 hover:text-black" href="#how-it-works">How It Works</a>
+  <a class="mobile-nav-link py-2 text-sm font-medium text-neutral-600 hover:text-black" href="#for-companies">For Recruiters</a>
+  <a class="mobile-nav-link py-2 text-sm font-medium text-neutral-600 hover:text-black" href="#stories">Use Cases</a>
+  <div class="pt-2 border-t border-slate-100 flex gap-2">
+    <a class="w-full text-center py-2.5 rounded-full bg-black text-white text-xs font-medium shadow-sm" href="auth.html">Get Started</a>
+  </div>
+</div>
+</header>
+<main class="w-full pt-20 bg-transparent min-h-screen relative z-10">
+<div class="flex flex-col w-full">
+<!-- SECTION 1: HERO (Living Viewport Masterpiece) -->
+<section class="snap-section relative w-full min-h-[calc(100vh-5rem)] px-gutter md:px-margin-tablet lg:px-margin py-8 md:py-12 flex flex-col justify-center overflow-hidden" id="product">
+<!-- Soft localized highlight lenses complementing WebGL canvas -->
+
+
+<div class="max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center relative z-10">
+<!-- Left Hero Column -->
+<div class="lg:col-span-6 flex flex-col gap-5 sm:gap-6">
+<!-- ElevenLabs Exact Pill Tag Format -->
+<div class="inline-flex items-center gap-2 scroll-reveal stagger-1">
+  <div class="el-pill-badge">
+    <span class="sub-pill">New</span>
+    <span class="font-brand font-normal text-xs text-[#555555]">Recruiter Resume Matcher</span>
+  </div>
+</div>
+
+<!-- ElevenLabs Signature H1: Bold first part, light/muted second part -->
+<h1 class="scroll-reveal stagger-2 font-brand text-4xl sm:text-5xl lg:text-[56px] tracking-[-0.035em] text-[#000000] font-bold leading-[1.08]">
+  Screen Resumes Fast <span class="font-normal text-[#8A8A8A]">Skip Manual Review</span>
+</h1>
+
+<!-- ElevenLabs Signature Paragraph: Clean, muted, modern -->
+<p class="scroll-reveal stagger-3 font-brand text-base sm:text-lg text-[#666666] max-w-xl leading-relaxed font-normal">
+  Compare any resume against a job description in seconds—get honest match scores, skill gaps, and screening questions without reading every line by hand.
+</p>
+
+<!-- ElevenLabs Style Pill CTA Buttons -->
+<div class="scroll-reveal stagger-4 flex flex-wrap items-center gap-3 pt-2">
+  <a class="el-btn-primary font-brand" data-path="get-started" href="auth.html">
+    <span>Screen a resume free</span>
+  </a>
+  <span class="el-btn-secondary font-brand cursor-default opacity-80" aria-disabled="true" title="Candidate Portal is coming soon">
+    <span>Candidate Portal</span>
+    <span class="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-[#F2F0ED] text-[#555555] border border-[#E5E2DC]">Coming Soon</span>
+  </span>
+</div>
+
+<!-- Trust & Feature Micro Badges (Exact ElevenLabs style) -->
+<div class="scroll-reveal stagger-5 flex flex-col gap-2 pt-2 text-[#666666] text-xs font-normal">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-[15px] text-[#666666]">check_circle</span>
+    <span>Instant resume vs. JD match score</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-[15px] text-[#666666]">check_circle</span>
+    <span>Clear matched and missing skills</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-[15px] text-[#666666]">check_circle</span>
+    <span>Ready-to-ask screening questions</span>
+  </div>
+</div>
+
+</div>
+
+<!-- Right Hero Column: ElevenLabs Studio Signature Dark Card Collage with User's Images -->
+<div class="lg:col-span-6 relative flex flex-col items-center justify-center pt-6 lg:pt-0 w-full">
+  <div class="scroll-reveal-media stagger-2 relative w-full max-w-[550px] aspect-square rounded-[28px] sm:rounded-[36px] bg-[#111215] p-5 sm:p-7 flex flex-col justify-between overflow-hidden shadow-2xl border border-neutral-800">
+    
+    <!-- Top Row of Collage Cards -->
+    <div class="grid grid-cols-12 gap-3 sm:gap-3.5 relative z-10 w-full">
+      <!-- Card 1: Resume & JD Ingestion -->
+      <div class="col-span-7 relative rounded-[20px] overflow-hidden bg-neutral-900 border border-neutral-700/60 shadow-lg group">
+        <img alt="Recruiter Screening Interview" class="w-full h-44 sm:h-52 object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" src="fav/pexels-mart-production-7255432.jpg">
+      </div>
+
+      <!-- Card 2: Skill Gap & Match Scoring -->
+      <div class="col-span-5 flex flex-col gap-2.5 sm:gap-3">
+        <div class="relative rounded-[20px] overflow-hidden bg-neutral-900 border border-neutral-700/60 shadow-lg group flex-1">
+          <img alt="Honest Match Score and Skill Gaps" class="w-full h-24 sm:h-28 object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="fav/Dashboard_Performance_Review.jpg">
+        </div>
+        <div class="relative rounded-[18px] overflow-hidden bg-neutral-900 border border-neutral-700/60 shadow-lg group h-16 sm:h-20">
+          <img alt="Recruiter Screening Workstation" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="fav/Futuristic Teal Office Workstation.png">
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row of Collage Cards -->
+    <div class="grid grid-cols-12 gap-3 sm:gap-3.5 relative z-10 w-full mt-3">
+      <!-- Card 3: Recruiter Summary & Export -->
+      <div class="col-span-8 relative rounded-[20px] overflow-hidden bg-neutral-900 border border-neutral-700/60 shadow-lg group">
+        <img alt="Recruiter Screening Summary" class="w-full h-36 sm:h-44 object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="fav/Professional Office Interview Conversation (1).png">
+      </div>
+
+      <!-- Card 4: Playable Interactive CTA Card (ElevenLabs Signature "See it in action") -->
+      <a href="#how-it-works" class="col-span-4 rounded-[20px] bg-white text-black p-3.5 sm:p-4 flex flex-col justify-between shadow-xl hover:bg-neutral-100 transition-all group">
+        <div class="flex items-center justify-between">
+          <div class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
+            <span class="material-symbols-outlined text-base">play_arrow</span>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-bold leading-tight text-black">See it in action</div>
+          <div class="text-[10px] text-neutral-500 mt-0.5">Run JD Matcher</div>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: USE-CASE BENTO GRID (ElevenLabs Editorial Pattern) -->
+<section class="w-full px-gutter md:px-margin-tablet lg:px-margin py-16 md:py-24 bg-[#FDFCFC] border-t border-[#EBE8E4]" id="solutions">
+  <div class="max-w-[1280px] mx-auto w-full flex flex-col gap-12">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="max-w-2xl scroll-reveal">
+        <span class="font-brand text-xs font-semibold uppercase tracking-[0.08em] text-[#8A8A8A]">Built for High-Volume Recruiting</span>
+        <h2 class="font-brand text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] text-black mt-2 leading-[1.12]">
+          Trusted by recruiters and hiring teams <span class="font-normal text-[#8A8A8A]">to screen faster</span>
+        </h2>
+      </div>
+      <p class="scroll-reveal stagger-1 font-brand text-base text-[#666666] max-w-md leading-relaxed">
+        Whether you are reviewing a single engineering applicant or triaging hundreds of resumes a week, Shubh AI replaces manual skimming with structured signal.
+      </p>
+    </div>
+
+    <!-- Asymmetric Bento Grid (Matching ElevenLabs Showcase Pattern) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Left Column (3 cols on md+) -->
+      <div class="md:col-span-3 flex flex-col gap-4 sm:gap-5">
+        <!-- Card 1: Warm Blue-to-Terracotta Gradient -->
+        <a href="#how-it-works" class="scroll-reveal stagger-1 group relative rounded-[24px] overflow-hidden aspect-square flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300" style="background: linear-gradient(135deg, #5B86E5 0%, #8E6E7D 52%, #C96A4B 100%);">
+          <!-- Geometric rounded-square watermark -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+            <div class="w-36 h-36 rounded-[36px] border border-white/80 rotate-12 group-hover:rotate-6 transition-transform duration-500"></div>
+          </div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-brand text-xs font-semibold uppercase tracking-wider bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">Ingestion</span>
+            <span class="material-symbols-outlined text-lg opacity-80 group-hover:translate-x-0.5 transition-transform">arrow_outward</span>
+          </div>
+          <div class="relative z-10">
+            <div class="font-brand text-lg font-bold tracking-tight mb-1">PDF &amp; Text Parsing</div>
+            <p class="font-brand text-xs text-white/90 leading-relaxed">Handles real PDFs, pasted text, and empty or malformed files gracefully without crashing.</p>
+          </div>
+        </a>
+        <!-- Subtle Asymmetric Spacer Tile -->
+        <div class="hidden md:block rounded-[24px] bg-[#F5F4F2] border border-[#EBE8E4]/60 h-28 scroll-reveal stagger-2"></div>
+      </div>
+
+      <!-- Center Featured Square Card (6 cols on md+) -->
+      <div class="md:col-span-6">
+        <a href="#how-it-works" class="scroll-reveal-media stagger-2 group relative rounded-[28px] overflow-hidden h-full min-h-[340px] md:min-h-[420px] flex flex-col justify-end p-8 text-white shadow-md hover:shadow-2xl transition-all duration-300" style="background: linear-gradient(145deg, #9B9AE6 0%, #7F7FD5 45%, #86A8E7 100%);">
+          <!-- Geometric rounded-square watermark -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+            <div class="w-56 h-56 rounded-[52px] border border-white/80 group-hover:scale-105 transition-transform duration-500"></div>
+          </div>
+          <div class="relative z-10">
+            <p class="font-brand text-base sm:text-lg font-medium text-white leading-snug max-w-md">
+              Transparent match scoring, exact Matched vs. Missing Skills, and 3 targeted screening questions for every candidate.
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Right Column (3 cols on md+) -->
+      <div class="md:col-span-3 flex flex-col gap-4 sm:gap-5">
+        <!-- Subtle Asymmetric Spacer Tile -->
+        <div class="hidden md:block rounded-[24px] bg-[#F5F4F2] border border-[#EBE8E4]/60 h-28 scroll-reveal stagger-2"></div>
+        <!-- Card 3: Teal-to-Sand Gradient -->
+        <a href="#for-companies" class="scroll-reveal stagger-3 group relative rounded-[24px] overflow-hidden aspect-square flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300" style="background: linear-gradient(135deg, #2D8A9E 0%, #7CA5B2 55%, #C9B3A5 100%);">
+          <!-- Geometric rounded-square watermark -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+            <div class="w-36 h-36 rounded-[36px] border border-white/80 -rotate-12 group-hover:-rotate-6 transition-transform duration-500"></div>
+          </div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-brand text-xs font-semibold uppercase tracking-wider bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">Recruiters</span>
+            <span class="material-symbols-outlined text-lg opacity-80 group-hover:translate-x-0.5 transition-transform">arrow_outward</span>
+          </div>
+          <div class="relative z-10">
+            <div class="font-brand text-lg font-bold tracking-tight mb-1">5-Line Summaries</div>
+            <p class="font-brand text-xs text-white/90 leading-relaxed">Copy or download crisp recruiter-ready summaries and run locally with no API key required.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: RECRUITER SCREENING WORKFLOW -->
+<div id="for-candidates"></div>
+<section class="w-full px-gutter md:px-margin-tablet lg:px-margin py-16 md:py-24 bg-white border-t border-[#EBE8E4]" id="how-it-works">
+  <div class="max-w-[1280px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <!-- Left Editorial Steps -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      <div class="scroll-reveal">
+        <span class="font-brand text-xs font-semibold uppercase tracking-[0.08em] text-[#8A8A8A]">How It Works</span>
+        <h2 class="font-brand text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-black mt-2 leading-[1.12]">
+          Screen resumes <span class="font-normal text-[#8A8A8A]">in 3 steps</span>
+        </h2>
+        <p class="font-brand text-base text-[#666666] mt-3 leading-relaxed">
+          No more toggling between PDFs and job descriptions.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3.5">
+        <div class="scroll-reveal stagger-1 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-4">
+          <span class="w-7 h-7 rounded-full bg-black text-white font-brand text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Upload resume &amp; JD</h3>
+            <p class="font-brand text-xs text-[#666666] mt-1 leading-relaxed">Drop in any PDF or text resume alongside your job description.</p>
+          </div>
+        </div>
+        <div class="scroll-reveal stagger-2 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-4">
+          <span class="w-7 h-7 rounded-full bg-black text-white font-brand text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Check score &amp; gaps</h3>
+            <p class="font-brand text-xs text-[#666666] mt-1 leading-relaxed">See an instant match score with Matched vs. Missing Skills.</p>
+          </div>
+        </div>
+        <div class="scroll-reveal stagger-3 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-4">
+          <span class="w-7 h-7 rounded-full bg-black text-white font-brand text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Ask &amp; export</h3>
+            <p class="font-brand text-xs text-[#666666] mt-1 leading-relaxed">Get 3 targeted screening questions and a 5-line hiring summary.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-reveal stagger-4">
+        <a class="el-btn-primary font-brand" href="#for-companies">
+          <span>Try Resume Matcher</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Featured Recruiter Workspace Photo -->
+    <div class="lg:col-span-7">
+      <div class="scroll-reveal-media stagger-2 relative rounded-[28px] overflow-hidden border border-[#EBE8E4] shadow-xl bg-[#F5F4F2]">
+        <img alt="Shubh AI Recruiter Screening Workspace" class="w-full h-[380px] sm:h-[460px] object-cover object-center" src="fav/Dashboard_System_Design_Practice.jpg">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERSHIPS LOGO STRIP (Clean Minimal White Strip) -->
+<section class="w-full py-10 bg-white border-t border-[#EBE8E4] overflow-hidden">
+  <div class="scroll-reveal partner-marquee-wrap relative w-full overflow-hidden">
+    <div class="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-white to-transparent z-10"></div>
+    <div class="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-white to-transparent z-10"></div>
+
+    <div class="partner-marquee-track items-center gap-10">
+      <!-- Track Copy 1 -->
+      <div class="flex items-center gap-12 pr-12">
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Satvora" class="w-7 h-7 object-contain shrink-0" src="partner_satvora.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Satvora</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Hirezeno" class="w-7 h-7 object-contain shrink-0" src="partner_hirezeno.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Hirezeno</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Dev Assist AI" class="w-7 h-7 object-contain shrink-0" src="partner_dev_assist.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Dev Assist AI</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Draft outreach" class="w-7 h-7 object-contain shrink-0" src="partner_draft_outreach.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Draft outreach</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Shubh AI Studio" class="w-7 h-7 object-contain shrink-0" src="partner_shubh_ai.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Shubh AI Studio</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Resume AI" class="w-7 h-7 object-contain shrink-0" src="partner_resume_ai.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Resume AI</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="RiveraGPT" class="w-7 h-7 object-contain shrink-0" src="partner_riveragpt.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">RiveraGPT</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="GapFinder AI" class="w-7 h-7 rounded-lg object-contain shrink-0" src="partner_gapfinder.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">GapFinder AI</span>
+        </div>
+      </div>
+
+      <!-- Track Copy 2 (Seamless Loop) -->
+      <div class="flex items-center gap-12 pr-12" aria-hidden="true">
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Satvora" class="w-7 h-7 object-contain shrink-0" src="partner_satvora.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Satvora</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Hirezeno" class="w-7 h-7 object-contain shrink-0" src="partner_hirezeno.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Hirezeno</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Dev Assist AI" class="w-7 h-7 object-contain shrink-0" src="partner_dev_assist.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Dev Assist AI</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Draft outreach" class="w-7 h-7 object-contain shrink-0" src="partner_draft_outreach.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Draft outreach</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Shubh AI Studio" class="w-7 h-7 object-contain shrink-0" src="partner_shubh_ai.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Shubh AI Studio</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="Resume AI" class="w-7 h-7 object-contain shrink-0" src="partner_resume_ai.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">Resume AI</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="RiveraGPT" class="w-7 h-7 object-contain shrink-0" src="partner_riveragpt.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">RiveraGPT</span>
+        </div>
+        <div class="flex items-center gap-2.5 opacity-75 hover:opacity-100 grayscale-[35%] hover:grayscale-0 transition-all shrink-0">
+          <img alt="GapFinder AI" class="w-7 h-7 rounded-lg object-contain shrink-0" src="partner_gapfinder.png">
+          <span class="font-brand text-base font-bold tracking-tight text-[#4A4A4A]">GapFinder AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: FOR COMPANIES & HIRING TEAMS -->
+<section class="snap-section w-full px-gutter md:px-margin-tablet lg:px-margin py-12 md:py-16 bg-white border-t border-[#EBE8E4]" id="for-companies">
+  <div class="max-w-[1280px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <!-- Left: Business Impact Copy & Outcomes -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      <div class="scroll-reveal">
+        <span class="font-brand text-xs font-semibold uppercase tracking-[0.08em] text-[#8A8A8A]">For Recruiters &amp; Hiring Teams</span>
+        <h2 class="font-brand text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-black mt-2 leading-[1.12]">
+          Shortlist top candidates with <span class="font-normal text-[#8A8A8A]">honest signal</span>
+        </h2>
+        <p class="font-brand text-sm sm:text-base text-[#666666] mt-3 leading-relaxed">
+          Replace hours of manual resume-to-JD cross-checking with transparent skill breakdowns, gap-targeted questions, and instant exports.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3.5">
+        <div class="scroll-reveal stagger-1 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">bolt</span>
+          </div>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Hours Saved Per Role</h3>
+            <p class="font-brand text-xs text-[#666666] mt-0.5 leading-relaxed">Turn manual resume vs. JD comparisons into instant, structured match breakdowns.</p>
+          </div>
+        </div>
+
+        <div class="scroll-reveal stagger-2 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">groups</span>
+          </div>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Zero-Key Resilience</h3>
+            <p class="font-brand text-xs text-[#666666] mt-0.5 leading-relaxed">Works out of the box using local NLP/skill matching or free-tier LLMs with graceful fallbacks.</p>
+          </div>
+        </div>
+
+        <div class="scroll-reveal stagger-3 p-4 rounded-2xl bg-[#FDFCFC] border border-[#EBE8E4] flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">verified</span>
+          </div>
+          <div>
+            <h3 class="font-brand text-sm font-semibold text-black">Scoring Transparency</h3>
+            <p class="font-brand text-xs text-[#666666] mt-0.5 leading-relaxed">See exactly why a score was assigned with clear Matched vs. Missing Skills and validation logic.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-1 scroll-reveal stagger-4">
+        <a class="el-btn-primary font-brand" href="#stories">
+          <span>Open Recruiter Workspace</span>
+          <span class="material-symbols-outlined text-sm leading-none">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Editorial Enterprise Team Visual -->
+    <div class="lg:col-span-7">
+      <div class="scroll-reveal-media stagger-2 relative rounded-[28px] overflow-hidden border border-[#EBE8E4] shadow-xl bg-[#F5F4F2]">
+        <img alt="Shubh AI Recruiter Summary Dashboard" class="w-full h-[380px] sm:h-[460px] object-cover object-center" src="fav/Modern Sustainability Dashboard Presentation.png">
+        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent"></div>
+        <div class="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-3 text-white">
+          <div class="font-brand text-sm font-semibold tracking-tight">Crisp 5-line summaries ready for hiring managers</div>
+          <span class="font-brand text-xs font-medium bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/25">No-Key Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: HACKERRANK-STYLE CUSTOMER STORIES (Pure White Background, High-Clarity 4-Card Grid) -->
+<section class="w-full px-gutter md:px-margin-tablet lg:px-margin py-16 md:py-24 bg-white border-t border-[#EBE8E4]" id="stories">
+  <div class="max-w-[1280px] mx-auto w-full flex flex-col gap-10">
+    <div class="scroll-reveal">
+      <h2 class="font-brand text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-black">
+        Built for real-world recruiting workflows
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Card 1 -->
+      <a href="#how-it-works" class="scroll-reveal stagger-1 group relative rounded-[16px] overflow-hidden h-[420px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300">
+        <img alt="Resume Intake" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="fav/Focused Work-from-Home Video Interview.png">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20"></div>
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="font-brand text-sm font-bold tracking-tight text-white">Resume Intake</span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div class="font-brand text-2xl font-semibold tracking-tight leading-tight text-white">“Zero manual cleanup.”</div>
+          <p class="font-brand text-xs text-white/90 leading-relaxed">
+            Parse messy, multi-page, or scanned PDF resumes in seconds without formatting headaches.
+          </p>
+          <div class="flex items-center gap-1.5 font-brand text-xs font-semibold text-white pt-1">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            <span>Try it</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 2 -->
+      <a href="#how-it-works" class="scroll-reveal stagger-2 group relative rounded-[16px] overflow-hidden h-[420px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300">
+        <img alt="Skill Gap Analysis" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="fav/Business Meeting Document Handover.png">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20"></div>
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="font-brand text-sm font-bold tracking-tight text-white">Gap Analysis</span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div class="font-brand text-3xl font-bold tracking-tight leading-tight text-white">Instant Match</div>
+          <p class="font-brand text-xs text-white/90 leading-relaxed">
+            Compare candidate skills against your JD side-by-side instead of reading every bullet by hand.
+          </p>
+          <div class="flex items-center gap-1.5 font-brand text-xs font-semibold text-white pt-1">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            <span>Try it</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 3 -->
+      <a href="#how-it-works" class="scroll-reveal stagger-3 group relative rounded-[16px] overflow-hidden h-[420px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300">
+        <img alt="Phone Screening Questions" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="fav/Overhead Corporate Interview Meeting (1).png">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20"></div>
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="font-brand text-sm font-bold tracking-tight text-white">Phone Screens</span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div class="font-brand text-2xl font-semibold tracking-tight leading-tight text-white">3 Questions</div>
+          <p class="font-brand text-xs text-white/90 leading-relaxed">
+            Walk into every screening call with 3 tailored questions targeting missing skills and project claims.
+          </p>
+          <div class="flex items-center gap-1.5 font-brand text-xs font-semibold text-white pt-1">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            <span>Try it</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 4 -->
+      <a href="#how-it-works" class="scroll-reveal stagger-4 group relative rounded-[16px] overflow-hidden h-[420px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300">
+        <img alt="Hiring Panel Export" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="fav/Warm Industrial Cafe Meeting.png">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20"></div>
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="font-brand text-sm font-bold tracking-tight text-white">Hiring Panels</span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div class="font-brand text-2xl font-semibold tracking-tight leading-tight text-white">“5-line ready.”</div>
+          <p class="font-brand text-xs text-white/90 leading-relaxed">
+            Export a crisp 5-line recruiter summary to Slack, email, or your ATS in one click.
+          </p>
+          <div class="flex items-center gap-1.5 font-brand text-xs font-semibold text-white pt-1">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            <span>Try it</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: FINAL CTA -->
+<section class="relative w-full px-gutter md:px-margin-tablet lg:px-margin py-20 md:py-28 bg-[#FDFCFC] border-t border-[#EBE8E4] flex flex-col justify-center items-center text-center" id="get-started">
+  <div class="max-w-3xl mx-auto w-full flex flex-col items-center text-center gap-6">
+    <h2 class="scroll-reveal font-brand text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-black leading-[1.1]">
+      Stop spending hours skimming <span class="font-normal text-[#8A8A8A]">resumes by hand.</span>
+    </h2>
+    <p class="scroll-reveal stagger-1 font-brand text-base sm:text-lg text-[#666666] max-w-xl leading-relaxed">
+      Upload a candidate's resume, paste your job description, and get an instant match score, skill-gap breakdown, and the exact screening questions to ask.
+    </p>
+    <div class="scroll-reveal stagger-2 flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a class="el-btn-primary font-brand" data-path="get-started" href="auth.html">
+        <span>Start Screening Free</span>
+        <span class="material-symbols-outlined text-sm leading-none">arrow_forward</span>
+      </a>
+      <span class="el-btn-secondary font-brand cursor-default opacity-80" aria-disabled="true" title="Candidate Portal is coming soon">
+        <span>Candidate Portal</span>
+        <span class="ml-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-[#F2F0ED] text-[#555555] border border-[#E5E2DC]">Coming Soon</span>
+      </span>
+    </div>
+  </div>
+</section>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+          // 1. Bi-Directional Scroll Animation Engine (Top-to-Bottom & Bottom-to-Top, every pass)
+          const revealElements = document.querySelectorAll('.scroll-reveal, .scroll-reveal-media');
+          const dynamicBars = document.querySelectorAll('.dynamic-bar');
+          const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          // Store initial widths for bars
+          dynamicBars.forEach(bar => {
+            const targetWidth = bar.getAttribute('data-width') || bar.style.width || '90%';
+            bar.setAttribute('data-target-width', targetWidth);
+          });
+
+          if (prefersReducedMotion) {
+            revealElements.forEach(el => el.classList.add('is-visible'));
+          } else {
+            // Enter observer: triggers smooth entrance whenever element enters viewport
+            const enterObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+
+                const childBars = entry.target.querySelectorAll('.dynamic-bar');
+                childBars.forEach(bar => {
+                  const targetWidth = bar.getAttribute('data-target-width');
+                  bar.style.width = '0%';
+                  requestAnimationFrame(() => {
+                    setTimeout(() => { bar.style.width = targetWidth; }, 120);
+                  });
+                });
+              });
+            }, {
+              threshold: 0.08,
+              rootMargin: '-24px 0px -24px 0px'
+            });
+
+            // Exit observer: only resets once 100% offscreen, arming the exact opposite direction
+            const exitObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) return;
+                const exitedTop = entry.boundingClientRect.top < 0;
+                entry.target.setAttribute('data-scroll-from', exitedTop ? 'top' : 'bottom');
+                entry.target.classList.remove('is-visible');
+
+                const childBars = entry.target.querySelectorAll('.dynamic-bar');
+                childBars.forEach(bar => {
+                  bar.style.width = '0%';
+                });
+              });
+            }, {
+              threshold: 0,
+              rootMargin: '0px'
+            });
+
+            revealElements.forEach(el => {
+              enterObserver.observe(el);
+              exitObserver.observe(el);
+            });
+          }
+
+          // Also observe individual dynamic bars
+          dynamicBars.forEach(bar => {
+            const barObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  const targetWidth = bar.getAttribute('data-target-width');
+                  bar.style.width = targetWidth;
+                } else {
+                  bar.style.width = '0%';
+                }
+              });
+            }, { threshold: 0.2 });
+            barObserver.observe(bar);
+          });
+
+          // 2. Smooth Navigation & ScrollSpy
+          const navLinks = document.querySelectorAll('#desktop-nav .nav-link');
+          const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+          const mobileMenuDropdown = document.getElementById('mobile-menu-dropdown');
+          const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+          const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+          // Toggle Mobile Menu
+          if (mobileMenuBtn && mobileMenuDropdown) {
+            mobileMenuBtn.addEventListener('click', () => {
+              const isClosed = mobileMenuDropdown.classList.contains('hidden');
+              if (isClosed) {
+                mobileMenuDropdown.classList.remove('hidden');
+                mobileMenuDropdown.classList.add('flex');
+                mobileMenuIcon.textContent = 'close';
+              } else {
+                mobileMenuDropdown.classList.add('hidden');
+                mobileMenuDropdown.classList.remove('flex');
+                mobileMenuIcon.textContent = 'menu';
+              }
+            });
+
+            mobileLinks.forEach(link => {
+              link.addEventListener('click', () => {
+                mobileMenuDropdown.classList.add('hidden');
+                mobileMenuDropdown.classList.remove('flex');
+                mobileMenuIcon.textContent = 'menu';
+              });
+            });
+          }
+
+          // Active Section ScrollSpy
+          const sectionsToTrack = [
+            { id: 'solutions', nav: 'solutions' },
+            { id: 'how-it-works', nav: 'how-it-works' },
+            { id: 'for-companies', nav: 'for-companies' },
+            { id: 'stories', nav: 'stories' }
+          ];
+
+          const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                const currentId = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                  if (link.getAttribute('data-section') === currentId) {
+                    link.classList.add('text-slate-950', 'font-bold');
+                    link.classList.remove('text-on-surface-variant');
+                  } else {
+                    link.classList.remove('text-slate-950', 'font-bold');
+                    link.classList.add('text-on-surface-variant');
+                  }
+                });
+              }
+            });
+          }, { threshold: 0.35 });
+
+          sectionsToTrack.forEach(item => {
+            const el = document.getElementById(item.id);
+            if (el) sectionObserver.observe(el);
+          });
+
+          // 3. Zavran Expandable Card Deck (RenoCred-inspired)
+          const deckCards = Array.from(document.querySelectorAll('#zavran-deck .zavran-deck-card'));
+          const deckCounter = document.getElementById('zavran-deck-counter');
+          const deckPrev = document.getElementById('zavran-deck-prev');
+          const deckNext = document.getElementById('zavran-deck-next');
+          let activeDeckIdx = 0;
+
+          function setDeckActive(idx) {
+            if (!deckCards.length) return;
+            activeDeckIdx = ((idx % deckCards.length) + deckCards.length) % deckCards.length;
+            deckCards.forEach((card, i) => {
+              card.classList.toggle('is-active', i === activeDeckIdx);
+            });
+            if (deckCounter) {
+              deckCounter.textContent = `${String(activeDeckIdx + 1).padStart(2, '0')} / ${String(deckCards.length).padStart(2, '0')}`;
+            }
+          }
+
+          deckCards.forEach((card, i) => {
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('a')) return;
+              if (i !== activeDeckIdx) setDeckActive(i);
+            });
+          });
+
+          if (deckPrev) deckPrev.addEventListener('click', () => setDeckActive(activeDeckIdx - 1));
+          if (deckNext) deckNext.addEventListener('click', () => setDeckActive(activeDeckIdx + 1));
+
+          // Open Progress card (05) when clicking #intelligence links
+          document.querySelectorAll('a[href="#intelligence"]').forEach(link => {
+            link.addEventListener('click', () => setDeckActive(4));
+          });
+
+          // Evaluation Tab HUD Switcher (fallback if present)
+          const evalTabs = document.querySelectorAll('#eval-tab-triggers .eval-tab-btn');
+          const evalContents = {
+            strengths: document.getElementById('eval-content-strengths'),
+            flags: document.getElementById('eval-content-flags'),
+            drills: document.getElementById('eval-content-drills')
+          };
+
+          evalTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+              evalTabs.forEach(t => {
+                t.classList.remove('text-slate-900', 'font-semibold', 'border-b-2', 'border-slate-900');
+                t.classList.add('text-on-surface-variant');
+              });
+              tab.classList.add('text-slate-900', 'font-semibold', 'border-b-2', 'border-slate-900');
+              tab.classList.remove('text-on-surface-variant');
+
+              const activeKey = tab.getAttribute('data-eval');
+              Object.keys(evalContents).forEach(key => {
+                if (key === activeKey) {
+                  evalContents[key].classList.remove('hidden');
+                  evalContents[key].classList.add('flex');
+                } else {
+                  evalContents[key].classList.add('hidden');
+                  evalContents[key].classList.remove('flex');
+                }
+              });
+            });
+          });
+
+          
+
+        });
+      </script>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-[#EBE8E4] relative z-10">
+<div class="max-w-[1280px] mx-auto w-full px-gutter md:px-margin-tablet lg:px-margin py-16">
+<div class="scroll-reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
+<div class="lg:col-span-2 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<img alt="Shubh AI Logo" class="w-7 h-7 rounded-lg object-contain" src="shubh-logo.png">
+<span class="font-brand text-[20px] font-semibold text-black tracking-[-0.03em]">Shubh AI</span>
+</div>
+<p class="font-brand text-sm text-[#666666] max-w-sm leading-relaxed">Resume vs. Job Description Matcher built for recruiters to screen with honest match scores, skill gaps, and tailored questions.</p>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="font-brand text-sm font-semibold text-black">Product</h4>
+<div class="flex flex-col gap-2">
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="product" href="#product">Resume Matcher</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="product" href="#solutions">Skill Gap Breakdown</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="product" href="#how-it-works">Screening Questions</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="product" href="#for-companies">Hiring Brief Export</a>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="font-brand text-sm font-semibold text-black">For Recruiters</h4>
+<div class="flex flex-col gap-2">
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="intelligence" href="#how-it-works">How It Works</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="how-it-works" href="#solutions">Resume &amp; JD Parsing</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="intelligence" href="#for-companies">Fast Shortlisting</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="intelligence" href="#stories">Recruiting Workflows</a>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="font-brand text-sm font-semibold text-black">Portals</h4>
+<div class="flex flex-col gap-2">
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="for-companies" href="#for-companies">Recruiter Workspace</a>
+<span class="inline-flex items-center gap-1.5 font-brand text-sm text-[#8A8A8A] cursor-default">
+  <span>Candidate Portal</span>
+  <span class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-[#F2F0ED] text-[#666666] border border-[#E5E2DC]">Soon</span>
+</span>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" data-path="product" href="#get-started">Get Started</a>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="font-brand text-sm font-semibold text-black">Legal</h4>
+<div class="flex flex-col gap-2">
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" href="#product">Terms of Service</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" href="#product">Privacy Policy</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" href="#product">Data Handling</a>
+<a class="font-brand text-sm text-[#666666] hover:text-black transition-colors" href="#product">Recruiter Guidelines</a>
+</div>
+</div>
+</div>
+<div class="mt-12 pt-8 border-t border-[#EBE8E4] flex flex-col md:flex-row items-center justify-between gap-4">
+<span class="font-brand text-xs text-[#8A8A8A]">© 2026 Shubh AI. All rights reserved.</span>
+<div class="flex items-center gap-5 font-brand text-xs text-[#666666]">
+  <a href="#product" class="hover:text-black transition-colors">Privacy Policy</a>
+  <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-black transition-colors cursor-pointer">Back to Top</button>
+</div>
+</div>
+
+</div>
+</footer>
+
+</body></html>
