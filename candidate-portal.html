@@ -5,7 +5,6 @@
   <link rel="icon" type="image/png" href="shubh-logo.png">
   <link rel="shortcut icon" type="image/png" href="shubh-logo.png">
   <link rel="apple-touch-icon" href="shubh-logo.png">
-  <script src="clerk-config.js"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -284,8 +283,6 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 </script>
-<!-- Clerk Authentication JS SDK -->
-<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_aG9seS10ZWFsLTc5MjguY2xlcmsuYWNjb3VudHMuZGV2JA" src="https://holy-teal-7928.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js" type="text/javascript"></script>
 <script src="/zavran-persistence.js"></script>
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex antialiased selection:bg-slate-900 selection:text-white">
@@ -563,9 +560,9 @@
 <thead>
 <tr class="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-sans text-[11px] uppercase tracking-wider">
 <th class="py-3 px-6 font-semibold">Date</th>
+<th class="py-3 px-6 font-semibold">Candidate</th>
 <th class="py-3 px-6 font-semibold">Target Role</th>
-<th class="py-3 px-6 font-semibold">Company Name</th>
-<th class="py-3 px-6 font-semibold">Interview</th>
+<th class="py-3 px-6 font-semibold">Match Score</th>
 <th class="py-3 px-6 font-semibold">Status</th>
 <th class="py-3 px-6 font-semibold text-right">Action</th>
 </tr>
@@ -979,11 +976,15 @@
 <section class="space-y-6 hidden" id="view-history">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 <div>
-<h2 class="font-headline font-bold text-2xl text-slate-950 tracking-tight">Interview History</h2>
-<p class="text-xs text-slate-500 mt-0.5">Comprehensive archive of all scheduled, completed, and in-progress AI interview simulations.</p>
+<h2 class="font-headline font-bold text-2xl text-slate-950 tracking-tight">Screening History</h2>
+<p class="text-xs text-slate-500 mt-0.5">Complete archive of all candidate resume screenings, match scores, and skill gap reports.</p>
 </div>
 <div class="flex items-center gap-2">
-<button class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors" onclick="exportHistoryCsv()">
+<button type="button" onclick="switchTab('schedule')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
+<span class="material-symbols-outlined text-[16px]">add</span>
+              New Screening
+            </button>
+<button class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" onclick="exportHistoryCsv()">
 <span class="material-symbols-outlined text-[16px]">file_download</span>
               Export CSV
             </button>
@@ -994,23 +995,16 @@
 <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
 <div class="relative w-full max-w-sm">
 <span class="material-symbols-outlined absolute left-3 top-2.5 text-[17px] text-slate-400">search</span>
-<input class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-slate-950 focus:border-slate-950" id="historyFilterSearch" oninput="filterHistoryTable()" placeholder="Filter by target role, interviewer, or company..." type="text">
+<input class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-slate-950 focus:border-slate-950" id="historyFilterSearch" oninput="filterHistoryTable()" placeholder="Filter by candidate, role, or skill..." type="text">
 </div>
 </div>
 <div class="flex items-center gap-2 shrink-0">
 <!-- Status Filter -->
 <select class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white font-medium focus:ring-1 focus:ring-slate-950 focus:border-slate-950" id="historyFilterStatus" onchange="filterHistoryTable()">
 <option value="All">All Statuses</option>
-<option value="Completed">Completed</option>
-<option value="Scheduled">Scheduled</option>
-<option value="Incomplete">Incomplete</option>
-<option value="Cancelled">Cancelled</option>
-</select>
-<!-- Date Range Selector -->
-<select class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white font-medium focus:ring-1 focus:ring-slate-950 focus:border-slate-950">
-<option>Last 90 Days</option>
-<option>Year to Date (2026)</option>
-<option>All Time</option>
+<option value="Shortlisted">Shortlisted</option>
+<option value="Review Required">Review Required</option>
+<option value="Rejected">Rejected</option>
 </select>
 </div>
 </div>
@@ -1021,9 +1015,9 @@
 <thead>
 <tr class="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-sans text-[11px] uppercase tracking-wider">
 <th class="py-3 px-6 font-semibold">Date</th>
+<th class="py-3 px-6 font-semibold">Candidate</th>
 <th class="py-3 px-6 font-semibold">Target Role</th>
-<th class="py-3 px-6 font-semibold">Interview</th>
-<th class="py-3 px-6 font-semibold">Duration</th>
+<th class="py-3 px-6 font-semibold">Match Score</th>
 <th class="py-3 px-6 font-semibold">Status</th>
 <th class="py-3 px-6 font-semibold text-right">Action</th>
 </tr>
@@ -1037,6 +1031,48 @@
 <!-- ===================================================================== -->
 <!-- TAB 3: PROFILE SECTION (#view-profile) — UNIFIED RICH RESUME ARCHITECTURE -->
 <section class="space-y-6 hidden" id="view-profile">
+
+  <!-- Screened Candidates Roster (Populated after Resume Screening) -->
+  <div id="screenedCandidatesSection" class="space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-headline font-bold text-2xl text-slate-950 tracking-tight">Screened Candidates</h2>
+        <p class="text-xs text-slate-500 mt-0.5">All candidates evaluated in Resume Matcher, ranked with match scores and skill gaps.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('schedule')" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-headline font-semibold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">person_add</span>
+          <span>Screen New Resume</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="p-4 rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl shadow-[0_10px_26px_-12px_rgba(15,23,42,0.12)] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="relative flex-1 min-w-[220px] max-w-sm">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-[17px] text-slate-400">search</span>
+        <input id="candidatesSearchInput" oninput="renderScreenedCandidates()" type="text" placeholder="Search by name, role, or skill..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-slate-950 focus:border-slate-950">
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="candidatesStatusFilter" onchange="renderScreenedCandidates()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white font-medium focus:ring-1 focus:ring-slate-950 focus:border-slate-950">
+          <option value="All">All Statuses</option>
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="Review Required">Review Required</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <span id="candidatesTotalBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">0 candidates</span>
+      </div>
+    </div>
+
+    <!-- Screened Candidates Grid / List -->
+    <div id="screenedCandidatesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Populated dynamically via renderScreenedCandidates() -->
+    </div>
+  </div>
+
+  <div class="border-t border-slate-200 pt-6">
+    <h3 class="font-headline font-bold text-base text-slate-900 mb-4">Active Candidate Dossier</h3>
+  </div>
 
   <!-- Top Candidate Card (Compact Full Left-Side Photo Split Layout) -->
   <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl relative overflow-hidden shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row items-stretch">
@@ -4871,126 +4907,6 @@ Requirements:
       renderDynamicSections();
     }
 
-    const CLERK_PK = "pk_test_aG9seS10ZWFsLTc5MjguY2xlcmsuYWNjb3VudHMuZGV2JA";
-
-    let clerkInitPromise = null;
-
-    async function getClerkInstance(timeoutMs = 6000) {
-      if (window.Clerk && window.Clerk.loaded) return window.Clerk;
-      if (!clerkInitPromise) {
-        clerkInitPromise = new Promise((resolve) => {
-          const startTime = Date.now();
-          const check = async () => {
-            if (window.Clerk) {
-              try {
-                if (!window.Clerk.loaded) {
-                  await window.Clerk.load({ publishableKey: CLERK_PK });
-                }
-                return resolve(window.Clerk);
-              } catch (err) {
-                console.warn("Clerk load notice:", err);
-                return resolve(window.Clerk);
-              }
-            }
-            if (Date.now() - startTime > timeoutMs) return resolve(null);
-            setTimeout(check, 60);
-          };
-          check();
-        });
-      }
-      return clerkInitPromise;
-    }
-
-    async function waitForClerkUser(timeoutMs = 6000) {
-      const clerk = await getClerkInstance(timeoutMs);
-      if (!clerk) return null;
-      if (clerk.user) return clerk.user;
-      if (clerk.session && clerk.session.user) return clerk.session.user;
-
-      const startTime = Date.now();
-      return new Promise((resolve) => {
-        const check = () => {
-          if (clerk.user) return resolve(clerk.user);
-          if (clerk.session && clerk.session.user) return resolve(clerk.session.user);
-          if (Date.now() - startTime > timeoutMs) return resolve(null);
-          setTimeout(check, 80);
-        };
-        check();
-      });
-    }
-
-    async function syncUserFromClerk(u) {
-      if (!u) return false;
-      
-      let email = '';
-      if (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) {
-        email = u.primaryEmailAddress.emailAddress;
-      } else if (u.emailAddresses && u.emailAddresses.length > 0 && u.emailAddresses[0].emailAddress) {
-        email = u.emailAddresses[0].emailAddress;
-      } else if (typeof u.primaryEmailAddress === 'string') {
-        email = u.primaryEmailAddress;
-      }
-
-      let name = '';
-      if (u.fullName && u.fullName.trim() && !u.fullName.startsWith('user_')) {
-        name = u.fullName.trim();
-      } else {
-        const parts = [u.firstName, u.lastName].filter(Boolean);
-        if (parts.length > 0) name = parts.join(' ').trim();
-      }
-      
-      if (!name && email) {
-        let prefix = email.split('@')[0].replace(/[._]/g, ' ');
-        name = prefix.replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-      }
-      if (!name) name = 'Candidate';
-
-      const avatarUrl = u.imageUrl || u.profileImageUrl || '';
-      const jwt = await ZavranClient.getAuthToken(true);
-
-      authUser = {
-        name: name,
-        email: email,
-        avatarUrl: avatarUrl,
-        id: u.id,
-        token: jwt || u.id,
-        authProvider: 'clerk'
-      };
-      ZavranClient.setSessionState(authUser, jwt);
-
-      try {
-        const syncRes = await ZavranClient.apiFetch('/api/auth/sync', {
-          method: 'POST',
-          body: JSON.stringify({
-            email: email,
-            name: name,
-            avatar_url: avatarUrl,
-            auth_provider: 'clerk',
-            clerk_user_id: u.id
-          })
-        });
-        if (syncRes.ok) {
-          const sData = await syncRes.json();
-          if (sData && sData.user) {
-            authUser = {
-              id: sData.user.clerk_user_id || sData.user.id || u.id,
-              name: sData.user.name || name,
-              email: sData.user.email || email,
-              avatarUrl: sData.user.avatar_url || avatarUrl,
-              authProvider: 'clerk'
-            };
-            ZavranClient.setSessionState(authUser, jwt || sData.token);
-          }
-        }
-      } catch (e) {
-        console.warn('Clerk backend sync notice:', e);
-      }
-
-      await ZavranClient.migrateLegacyBrowserStorage(u.id, email);
-      await hydratePortalFromServer();
-      return true;
-    }
-
     async function hydratePortalFromServer() {
       try {
         const [profRes, dosRes] = await Promise.all([
@@ -5074,15 +4990,6 @@ Requirements:
 
     async function logoutCandidate() {
       try {
-        const clerk = await getClerkInstance(1500);
-        if (clerk && typeof clerk.signOut === 'function') {
-          await clerk.signOut();
-        }
-      } catch (err) {
-        console.warn("Clerk sign-out:", err);
-      }
-
-      try {
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
       } catch (e) {}
 
@@ -5093,7 +5000,7 @@ Requirements:
       candidateDossier = [];
       scheduledInterviewsCache = [];
 
-      window.location.replace('auth.html');
+      window.location.replace('index.html');
     }
     window.logoutCandidate = logoutCandidate;
 
@@ -5104,96 +5011,86 @@ Requirements:
       if (portalInitialized) return;
       portalInitialized = true;
 
-      const isClerkAuthReturn = window.location.search.includes('__clerk') ||
-                                window.location.hash.includes('__clerk');
-
-      // 1. Check active Clerk session first (works across browsers & devices)
-      let authenticated = false;
+      // 1. Restore saved local session or initialize a stable default workspace session
+      let hydrated = false;
       try {
-        const clerkUser = await waitForClerkUser(isClerkAuthReturn ? 5000 : 2500);
-        if (clerkUser) {
-          await syncUserFromClerk(clerkUser);
-          authenticated = true;
-        }
-      } catch (e) {
-        console.warn("Clerk initial OAuth check:", e);
-      }
-
-      // 2. Fallback to backend HttpOnly session cookie / signed token (`/api/auth/me`)
-      if (!authenticated) {
-        try {
-          const meRes = await ZavranClient.apiFetch('/api/auth/me', { method: 'GET' }, { retries: 1 });
-          if (meRes.ok) {
-            const meData = await meRes.json();
-            if (meData && meData.success && meData.user) {
-              const u = meData.user;
-              authUser = {
-                id: u.clerk_user_id || u.id,
-                name: u.name || 'Candidate',
-                email: u.email || '',
-                avatarUrl: u.avatar_url || '',
-                authProvider: u.auth_provider || 'local'
-              };
-              ZavranClient.setSessionState(authUser, null);
-              await ZavranClient.migrateLegacyBrowserStorage(authUser.id, authUser.email);
-              await hydratePortalFromServer();
-              authenticated = true;
-            }
+        const rawLocal = localStorage.getItem('shubh_recruiter_session');
+        if (rawLocal) {
+          const u = JSON.parse(rawLocal);
+          if (u && u.email) {
+            authUser = {
+              id: 'local_' + btoa(u.email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
+              name: u.name || 'Recruiter',
+              email: u.email,
+              avatarUrl: '',
+              authProvider: u.provider || 'local'
+            };
           }
-        } catch (e) {
-          console.warn("Backend session recovery notice:", e);
         }
-      }
+      } catch (e) {}
 
-      // 3. Fallback to local recruiter session from auth.html
-      if (!authenticated) {
+      if (!authUser) {
         try {
-          const rawLocal = localStorage.getItem('shubh_recruiter_session');
-          if (rawLocal) {
-            const u = JSON.parse(rawLocal);
-            if (u && u.email) {
-              authUser = {
-                id: 'local_' + btoa(u.email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
-                name: u.name || 'Recruiter',
-                email: u.email,
-                avatarUrl: '',
-                authProvider: u.provider || 'local'
-              };
-              if (typeof updateProfileUI === 'function') updateProfileUI();
-              authenticated = true;
-            }
+          const rawAuthUser = localStorage.getItem('shubh_auth_user');
+          if (rawAuthUser) {
+            const parsed = JSON.parse(rawAuthUser);
+            if (parsed && parsed.name) authUser = parsed;
           }
         } catch (e) {}
       }
 
-      if (!authenticated) {
-        window.location.replace('auth.html');
-        return;
+      if (!authUser) {
+        authUser = {
+          id: 'local_recruiter',
+          name: 'Recruiter',
+          email: '',
+          avatarUrl: '',
+          authProvider: 'local'
+        };
       }
 
+      ZavranClient.setSessionState(authUser, null);
+      if (candidateProfile && (!candidateProfile.name || candidateProfile.name === 'Candidate')) {
+        candidateProfile.name = authUser.name || 'Recruiter';
+      }
+
+      // 2. Render active tab immediately so the page never blinks or redirects
       const savedTab = getInitialActiveTab();
       switchTab(savedTab);
+      renderCandidateHeader();
+      renderDynamicSections();
+
+      // 3. Optional backend session/data hydration (non-blocking, never redirects)
+      try {
+        const meRes = await ZavranClient.apiFetch('/api/auth/me', { method: 'GET' }, { retries: 1 });
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData && meData.success && meData.user) {
+            const u = meData.user;
+            authUser = {
+              id: u.clerk_user_id || u.id || authUser.id,
+              name: u.name || authUser.name,
+              email: u.email || authUser.email,
+              avatarUrl: u.avatar_url || '',
+              authProvider: u.auth_provider || 'local'
+            };
+            ZavranClient.setSessionState(authUser, null);
+            await hydratePortalFromServer();
+            hydrated = true;
+          }
+        }
+      } catch (e) {
+        console.warn("Backend session recovery notice:", e);
+      }
+
+      if (!hydrated && typeof renderScheduledInterviewsInHistory === 'function') {
+        renderScheduledInterviewsInHistory();
+      }
 
       // Start meeting alert checker
       if (typeof checkScheduledMeetingsAlert === 'function') {
         checkScheduledMeetingsAlert();
         setInterval(checkScheduledMeetingsAlert, 5000);
-      }
-
-      // 3. Attach background Clerk listener for cross-tab/session updates
-      try {
-        const clerk = await getClerkInstance(3000);
-        if (clerk && typeof clerk.addListener === 'function') {
-          let lastSyncedClerkId = authUser && authUser.id;
-          clerk.addListener(({ user }) => {
-            if (user && user.id !== lastSyncedClerkId) {
-              lastSyncedClerkId = user.id;
-              syncUserFromClerk(user);
-            }
-          });
-        }
-      } catch (err) {
-        console.warn("Clerk background listener notice:", err);
       }
 
       // 4. Automatic Real-Time Synchronization for Completed Interviews & Reports
