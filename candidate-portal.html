@@ -599,40 +599,28 @@
       </div>
 
       <div class="p-6 sm:p-8 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <label class="block font-headline font-bold text-xs text-slate-900" for="matcherCandidateName">Candidate Name <span class="text-slate-400 font-normal">(auto-detected if blank)</span></label>
-            <input id="matcherCandidateName" type="text" placeholder="e.g. Priya Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950">
-          </div>
-          <div class="space-y-1.5">
-            <label class="block font-headline font-bold text-xs text-slate-900" for="matcherTargetRole">Target Role <span class="text-rose-500">*</span></label>
-            <input id="matcherTargetRole" type="text" placeholder="e.g. Senior Full-Stack Engineer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          <div class="space-y-3 flex flex-col">
             <div class="flex items-center justify-between">
-              <label class="block font-headline font-bold text-xs text-slate-900">Candidate Resume <span class="text-rose-500">*</span></label>
+              <label class="block font-headline font-bold text-xs text-slate-900">Candidate Resume <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">(auto-extracted)</span></label>
               <button type="button" onclick="fillMatcherSampleResume()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-950 underline cursor-pointer">Insert Sample Resume</button>
             </div>
-            <div id="matcherResumeDropzone" onclick="document.getElementById('matcherResumeFileInput').click()" class="border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-5 text-center bg-slate-50/60 hover:bg-slate-50 transition-all cursor-pointer space-y-2">
-              <div class="w-10 h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center mx-auto">
+            <div id="matcherResumeDropzone" onclick="document.getElementById('matcherResumeFileInput').click()" ondragover="event.preventDefault(); this.classList.add('border-slate-950','bg-slate-100/70');" ondragleave="this.classList.remove('border-slate-950','bg-slate-100/70');" ondrop="event.preventDefault(); this.classList.remove('border-slate-950','bg-slate-100/70'); if(event.dataTransfer && event.dataTransfer.files.length){ handleMatcherResumeFile({ target: { files: event.dataTransfer.files } }); }" class="flex-1 min-h-[210px] border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-6 text-center bg-slate-50/60 hover:bg-slate-50 transition-all cursor-pointer flex flex-col items-center justify-center gap-2.5">
+              <div class="w-11 h-11 rounded-xl bg-slate-950 text-white flex items-center justify-center mx-auto shadow-xs">
                 <span class="material-symbols-outlined text-xl">cloud_upload</span>
               </div>
-              <div class="text-xs font-semibold text-slate-900">Click to Upload Resume (PDF, TXT, MD)</div>
-              <p class="text-[11px] text-slate-500" id="matcherResumeFileStatus">No file selected — or paste resume text below</p>
+              <div class="text-xs font-semibold text-slate-900">Click or Drag &amp; Drop Resume (PDF, TXT, MD, DOCX)</div>
+              <p class="text-[11px] text-slate-500 max-w-xs" id="matcherResumeFileStatus">No file selected — candidate name &amp; skills are extracted automatically</p>
               <input id="matcherResumeFileInput" type="file" class="hidden" accept=".pdf,.txt,.md,.docx" onchange="handleMatcherResumeFile(event)">
             </div>
-            <textarea id="matcherResumeText" rows="6" placeholder="Extracted resume text will appear here, or paste candidate resume text directly..." class="w-full p-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 leading-relaxed"></textarea>
           </div>
 
-          <div class="space-y-3">
+          <div class="space-y-3 flex flex-col">
             <div class="flex items-center justify-between">
-              <label class="block font-headline font-bold text-xs text-slate-900">Job Description (JD) <span class="text-rose-500">*</span></label>
+              <label class="block font-headline font-bold text-xs text-slate-900">Job Description (JD) <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">(role auto-detected)</span></label>
               <button type="button" onclick="fillMatcherSampleJD()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-950 underline cursor-pointer">Insert Sample JD</button>
             </div>
-            <textarea id="matcherJdText" rows="12" placeholder="Paste the job description, required skills, and core responsibilities..." class="w-full p-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 leading-relaxed"></textarea>
+            <textarea id="matcherJdText" rows="9" placeholder="Paste the job description, required skills, and core responsibilities..." class="flex-1 min-h-[210px] w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950 leading-relaxed"></textarea>
           </div>
         </div>
 
@@ -666,6 +654,8 @@
       </div>
 
       <div class="p-6 sm:p-8 space-y-6">
+        <div id="matcherResScoreBars" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
         <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80" id="matcherResSummary"></p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -801,141 +791,6 @@
     <div id="screenedCandidatesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Populated dynamically via renderScreenedCandidates() -->
     </div>
-  </div>
-
-  <div class="border-t border-slate-200 pt-6">
-    <h3 class="font-headline font-bold text-base text-slate-900 mb-4">Active Candidate Dossier</h3>
-  </div>
-
-  <!-- Top Candidate Card (Compact Full Left-Side Photo Split Layout) -->
-  <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl relative overflow-hidden shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row items-stretch">
-    <!-- Left Side: Compact Full-Height Profile Photo -->
-    <div class="w-full sm:w-40 md:w-44 min-h-[130px] shrink-0 relative border-b sm:border-b-0 sm:border-r border-slate-200/80 overflow-hidden bg-slate-950 group cursor-pointer flex items-center justify-center" id="profileAvatarContainer" onclick="triggerProfilePhotoUpload()" title="Click to upload profile photo">
-      <span id="profileAvatarInitials" class="font-headline font-bold text-3xl text-white tracking-tight select-none">--</span>
-      <img id="profileAvatarImg" class="hidden absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" src="" alt="Profile Picture" style="image-rendering: high-quality;">
-      <div class="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1.5 transition-opacity text-white text-xs font-semibold">
-        <span class="material-symbols-outlined text-base">photo_camera</span>
-        <span>Update Photo</span>
-      </div>
-      <input type="file" id="profilePhotoFileInput" class="hidden" accept="image/*" onchange="handleProfilePhotoUpload(event)">
-    </div>
-
-    <!-- Right Side: 2-Column Contact + Resume Layout -->
-    <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4">
-      <div class="flex flex-col md:flex-row md:items-stretch justify-between gap-5">
-        <!-- Contact Info Column -->
-        <div class="flex-1 flex flex-col justify-center space-y-2">
-          <h2 class="font-headline font-bold text-xl text-slate-950 tracking-tight" id="profileNameDisplay">Candidate</h2>
-          <div class="text-xs text-slate-600 flex flex-col gap-1.5 font-sans">
-            <span class="inline-flex items-center gap-2" id="profileEmailContainer">
-              <span class="material-symbols-outlined text-[15px] text-slate-400">mail</span>
-              <span id="profileEmailDisplay"></span>
-            </span>
-            <span class="hidden inline-flex items-center gap-2" id="profilePhoneContainer">
-              <span class="material-symbols-outlined text-[15px] text-slate-400">phone</span>
-              <span id="profilePhoneDisplay"></span>
-            </span>
-            <span class="hidden inline-flex items-center gap-2" id="profileLocationContainer">
-              <span class="material-symbols-outlined text-[15px] text-slate-400">location_on</span>
-              <span id="profileLocationDisplay"></span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap pt-1">
-            <a id="profileGithubLink" href="#" target="_blank" rel="noopener noreferrer" title="GitHub Profile" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors">
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-              <span>GitHub</span>
-            </a>
-            <a id="profileLinkedinLink" href="#" target="_blank" rel="noopener noreferrer" title="LinkedIn Profile" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 text-blue-700 text-xs font-semibold transition-colors">
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-              <span>LinkedIn</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Right Resume & Edit Column -->
-        <div class="md:border-l md:border-slate-200/80 md:pl-6 flex flex-col justify-between gap-3 md:min-w-[260px]">
-          <div class="flex justify-end">
-            <button type="button" class="p-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer" onclick="toggleEditProfileModal()" title="Edit Contact Info">
-              <span class="material-symbols-outlined text-[16px] block">edit</span>
-            </button>
-            <input accept=".pdf,.docx,.txt,.json,.md" class="hidden" id="realResumeInput" onchange="handleRealResumeUpload(event)" type="file">
-          </div>
-
-          <!-- Shown when NO resume is uploaded -->
-          <div id="noResumeUploadBox" class="flex justify-end">
-            <button type="button" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onclick="document.getElementById('realResumeInput').click()">
-              <span class="material-symbols-outlined text-[16px]">cloud_upload</span>
-              <span>Upload Resume</span>
-            </button>
-          </div>
-
-          <!-- Active Resume Info & Actions (Visible when resume is uploaded) -->
-          <div id="activeResumeBanner" class="hidden flex flex-col gap-3 text-xs">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[18px]">description</span>
-              </div>
-              <div class="min-w-0">
-                <div class="font-headline font-bold text-slate-900 truncate" id="currentResumeName">resume.pdf</div>
-                <p class="text-[11px] text-slate-500 font-sans mt-0.5" id="currentResumeMeta">Uploaded</p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2">
-              <button type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs" onclick="document.getElementById('realResumeInput').click()">
-                <span class="material-symbols-outlined text-[14px]">upload_file</span>
-                <span>Replace</span>
-              </button>
-              <button type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" onclick="deleteResumeAndReset()">
-                <span class="material-symbols-outlined text-[14px]">delete</span>
-                <span>Delete</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Parsing Progress Indicator -->
-      <div id="parsingProgressContainer" class="hidden p-4 rounded-xl bg-slate-900 text-white space-y-2 animate-in fade-in">
-        <div class="flex items-center justify-between text-xs">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-base animate-spin text-indigo-400">progress_activity</span>
-            <span id="parsingProgressText" class="font-medium">Parsing resume document...</span>
-          </div>
-          <span id="parsingProgressPercent" class="font-sans text-indigo-300">45%</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="parsingProgressBar" class="h-full bg-indigo-500 transition-all duration-300 rounded-full" style="width: 45%;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Section Quick-Navigation Pills (Shown when sections exist) -->
-  <div id="sectionNavPillsContainer" class="hidden flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-    <button onclick="filterSectionView('all')" class="section-nav-pill active-pill px-3.5 py-1.5 rounded-full font-semibold transition-all bg-slate-950 text-white shadow-2xs" data-target="all">
-      All Sections (<span id="pillCountAll">0</span>)
-    </button>
-    <div id="dynamicSectionPills" class="flex items-center gap-1.5"></div>
-  </div>
-
-  <!-- Candidate Profile Sections Container Header -->
-  <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
-    <div class="flex items-center gap-2">
-      <h3 class="font-headline font-bold text-lg text-slate-950">Profile Details</h3>
-      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-sans text-[11px] font-semibold" id="schemaTypeTag">0 Sections</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer" onclick="openAddSectionModal()">
-        <span class="material-symbols-outlined text-[16px]">add</span>
-        Add Section
-      </button>
-    </div>
-  </div>
-
-  <!-- Dynamic Sections List Render Target -->
-  <div id="dynamicSectionsList" class="space-y-4">
-    <!-- Generated dynamically via JavaScript -->
   </div>
 
 </section>
@@ -5047,11 +4902,71 @@ Requirements:
     return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Review Required</span>';
   }
 
+  function extractRoleFromJd(jdText) {
+    const text = (jdText || '').trim();
+    if (!text) return 'Target Role';
+    const explicitMatch = text.match(/(?:^|\n)\s*(?:role|position|job title|title)\s*[:\-]\s*([^\n]{3,65})/i);
+    if (explicitMatch) return explicitMatch[1].trim();
+    const hiringMatch = text.match(/\b(?:hiring|seeking|looking for)\s+(?:an?\s+)?([A-Z][A-Za-z0-9/+\-& ]{2,55}?)(?:\s+(?:to|who|with|for|in)\b|[.,\n])/);
+    if (hiringMatch) return hiringMatch[1].trim();
+    const firstLine = text.split(/\r?\n/).map(l => l.trim()).find(Boolean) || '';
+    if (firstLine.length >= 3 && firstLine.length <= 60 && !/[.!?]$/.test(firstLine)) {
+      return firstLine;
+    }
+    return 'Target Role';
+  }
+
+  function getBarColorClasses(pct) {
+    if (pct >= 75) {
+      return {
+        bar: 'bg-emerald-500',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        text: 'text-emerald-700',
+        tier: 'Strong'
+      };
+    }
+    if (pct >= 50) {
+      return {
+        bar: 'bg-amber-500',
+        badge: 'bg-amber-50 text-amber-800 border-amber-200',
+        text: 'text-amber-700',
+        tier: 'Moderate'
+      };
+    }
+    return {
+      bar: 'bg-rose-500',
+      badge: 'bg-rose-50 text-rose-700 border-rose-200',
+      text: 'text-rose-700',
+      tier: 'Low'
+    };
+  }
+
+  function renderScoreBarsHtml(bars) {
+    return bars.map(b => {
+      const pct = Math.max(0, Math.min(100, Math.round(b.pct)));
+      const c = getBarColorClasses(pct);
+      return `
+        <div class="p-3.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-headline font-bold text-slate-900">${escapeHtml(b.label)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${c.badge}">${c.tier}</span>
+              <span class="font-headline font-bold text-sm ${c.text}">${pct}%</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${c.bar} transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+          ${b.detail ? `<p class="text-[11px] text-slate-500">${escapeHtml(b.detail)}</p>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   window.handleMatcherResumeFile = async function (event) {
     const file = event && event.target && event.target.files && event.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById('matcherResumeFileStatus');
-    const textEl = document.getElementById('matcherResumeText');
     if (statusEl) statusEl.innerText = 'Parsing ' + file.name + '...';
 
     try {
@@ -5061,31 +4976,28 @@ Requirements:
       } else {
         extracted = await file.text();
       }
-      if (textEl) textEl.value = extracted.trim();
-      if (statusEl) statusEl.innerText = 'Loaded: ' + file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+      window._matcherResumeText = (extracted || '').trim();
       window._matcherLastFileName = file.name;
+      if (statusEl) {
+        const meta = extractCandidateMeta(window._matcherResumeText, file.name);
+        statusEl.innerText = 'Loaded: ' + file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB) — Detected: ' + meta.name;
+      }
     } catch (err) {
       console.error('Resume parse error:', err);
-      if (statusEl) statusEl.innerText = 'Could not parse file automatically — please paste resume text below.';
+      window._matcherResumeText = '';
+      if (statusEl) statusEl.innerText = 'Could not parse file automatically — please upload a valid PDF, TXT, or MD resume.';
     }
   };
 
   window.fillMatcherSampleResume = function () {
-    const nameEl = document.getElementById('matcherCandidateName');
-    const textEl = document.getElementById('matcherResumeText');
     const statusEl = document.getElementById('matcherResumeFileStatus');
-    if (nameEl && !nameEl.value.trim()) nameEl.value = 'Priya Sharma';
-    if (textEl) {
-      textEl.value = 'Priya Sharma\npriya.sharma@example.com | +91 98765 43210\n\nSUMMARY\nSenior Full-Stack Engineer with 5+ years building scalable web applications using React, TypeScript, Node.js, Python, PostgreSQL, and AWS.\n\nEXPERIENCE\n- Built high-throughput REST APIs and microservices with Node.js, FastAPI, and PostgreSQL.\n- Led frontend architecture in React and TypeScript with automated Playwright and Pytest suites.\n- Deployed containerized workloads with Docker and CI/CD pipelines on AWS.\n\nSKILLS\nReact, TypeScript, JavaScript, Node.js, Python, FastAPI, PostgreSQL, Docker, AWS, Git, REST API, CI/CD';
-    }
-    if (statusEl) statusEl.innerText = 'Sample resume loaded';
+    window._matcherResumeText = 'Priya Sharma\npriya.sharma@example.com | +91 98765 43210\n\nSUMMARY\nSenior Full-Stack Engineer with 5+ years building scalable web applications using React, TypeScript, Node.js, Python, PostgreSQL, and AWS.\n\nEXPERIENCE\n- Built high-throughput REST APIs and microservices with Node.js, FastAPI, and PostgreSQL.\n- Led frontend architecture in React and TypeScript with automated Playwright and Pytest suites.\n- Deployed containerized workloads with Docker and CI/CD pipelines on AWS.\n\nSKILLS\nReact, TypeScript, JavaScript, Node.js, Python, FastAPI, PostgreSQL, Docker, AWS, Git, REST API, CI/CD';
     window._matcherLastFileName = 'Priya_Sharma_Resume.pdf';
+    if (statusEl) statusEl.innerText = 'Sample resume loaded: Priya_Sharma_Resume.pdf (Auto-detected: Priya Sharma)';
   };
 
   window.fillMatcherSampleJD = function () {
-    const roleEl = document.getElementById('matcherTargetRole');
     const jdEl = document.getElementById('matcherJdText');
-    if (roleEl && !roleEl.value.trim()) roleEl.value = 'Senior Full-Stack Engineer';
     if (jdEl) {
       jdEl.value = 'We are hiring a Senior Full-Stack Engineer to build and scale our core SaaS platform.\n\nRequirements:\n- 4+ years of production experience with React, TypeScript, and Node.js.\n- Strong backend fundamentals in Python or Node.js, PostgreSQL, Redis, and REST API design.\n- Hands-on experience with Docker, Kubernetes, AWS, and CI/CD pipelines.\n- Familiarity with System Design, Unit Testing, and LLM / RAG integrations is a plus.';
     }
@@ -5093,39 +5005,35 @@ Requirements:
 
   window.openJdInMatcher = function (role, jdText) {
     switchTab('schedule');
-    const roleEl = document.getElementById('matcherTargetRole');
+    window._matcherPresetRole = role || '';
     const jdEl = document.getElementById('matcherJdText');
-    if (roleEl) roleEl.value = role || '';
     if (jdEl) jdEl.value = jdText || '';
   };
 
   window.resetMatcherForm = function () {
-    const ids = ['matcherCandidateName', 'matcherTargetRole', 'matcherResumeText', 'matcherJdText'];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
+    const jdEl = document.getElementById('matcherJdText');
+    if (jdEl) jdEl.value = '';
     const fileInput = document.getElementById('matcherResumeFileInput');
     if (fileInput) fileInput.value = '';
     const statusEl = document.getElementById('matcherResumeFileStatus');
-    if (statusEl) statusEl.innerText = 'No file selected — or paste resume text below';
+    if (statusEl) statusEl.innerText = 'No file selected — candidate name & skills are extracted automatically';
     const errEl = document.getElementById('matcherErrorBanner');
     if (errEl) errEl.classList.add('hidden');
     const resPanel = document.getElementById('matcherResultPanel');
     if (resPanel) resPanel.classList.add('hidden');
     window._matcherLastFileName = '';
+    window._matcherResumeText = '';
+    window._matcherPresetRole = '';
   };
 
   window.runResumeScreening = function () {
     const errEl = document.getElementById('matcherErrorBanner');
-    const resumeText = (document.getElementById('matcherResumeText')?.value || '').trim();
+    const resumeText = (window._matcherResumeText || '').trim();
     const jdText = (document.getElementById('matcherJdText')?.value || '').trim();
-    const targetRoleInput = (document.getElementById('matcherTargetRole')?.value || '').trim();
-    const candidateNameInput = (document.getElementById('matcherCandidateName')?.value || '').trim();
 
     if (resumeText.length < 30) {
       if (errEl) {
-        errEl.innerText = 'Please upload a resume file or paste at least 30 characters of resume text.';
+        errEl.innerText = 'Please upload a candidate resume file (or click "Insert Sample Resume") before running screening.';
         errEl.classList.remove('hidden');
       }
       return;
@@ -5140,8 +5048,9 @@ Requirements:
     if (errEl) errEl.classList.add('hidden');
 
     const meta = extractCandidateMeta(resumeText, window._matcherLastFileName);
-    const candidateName = candidateNameInput || meta.name;
-    const targetRole = targetRoleInput || 'Target Role';
+    const candidateName = meta.name;
+    const detectedRole = extractRoleFromJd(jdText);
+    const targetRole = (detectedRole !== 'Target Role' ? detectedRole : (window._matcherPresetRole || 'Target Role'));
 
     const jdSkills = extractSkillsFromText(jdText);
     const resumeSkills = extractSkillsFromText(resumeText);
@@ -5160,15 +5069,21 @@ Requirements:
       missingSkills = jdWords.filter(w => !resumeLower.includes(w));
     }
 
-    const skillRatio = (matchedSkills.length + missingSkills.length) > 0
-      ? matchedSkills.length / (matchedSkills.length + missingSkills.length)
-      : 0.5;
+    const totalTracked = matchedSkills.length + missingSkills.length;
+    const skillRatio = totalTracked > 0 ? matchedSkills.length / totalTracked : 0.5;
+    const skillPct = Math.round(skillRatio * 100);
 
     // Bonus for experience & structure completeness
     let bonus = 0;
-    if (/\b\d+\+?\s*(years?|yrs?)\b/i.test(resumeText)) bonus += 8;
+    const hasYears = /\b\d+\+?\s*(years?|yrs?)\b/i.test(resumeText);
+    if (hasYears) bonus += 8;
     if (resumeText.length > 400) bonus += 6;
     if (meta.email) bonus += 3;
+
+    const expPct = Math.min(100, (hasYears ? 65 : 30) + (resumeText.length > 400 ? 25 : 10) + (meta.email ? 10 : 0));
+    const roleTerms = targetRole.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    const roleHits = roleTerms.filter(w => resumeLower.includes(w)).length;
+    const rolePct = roleTerms.length > 0 ? Math.min(100, Math.round((roleHits / roleTerms.length) * 70 + skillRatio * 30)) : skillPct;
 
     const rawScore = Math.round(Math.min(98, Math.max(18, skillRatio * 83 + bonus)));
     const status = rawScore >= 75 ? 'Shortlisted' : (rawScore >= 50 ? 'Review Required' : 'Rejected');
@@ -5183,7 +5098,7 @@ Requirements:
       `How would you design, test, and monitor a feature involving ${gap2} under real-world traffic and failure scenarios?`
     ];
 
-    const summary = `${candidateName} scored ${rawScore}% for ${targetRole} (${status}). Matched ${matchedSkills.length} of ${matchedSkills.length + missingSkills.length} key JD requirements${missingSkills.length ? '; primary gaps: ' + missingSkills.slice(0, 4).join(', ') : '.'}`;
+    const summary = `${candidateName} scored ${rawScore}% for ${targetRole} (${status}). Matched ${matchedSkills.length} of ${totalTracked} key JD requirements${missingSkills.length ? '; primary gaps: ' + missingSkills.slice(0, 4).join(', ') : '.'}`;
 
     const record = {
       id: 'SCR-' + Date.now(),
@@ -5193,7 +5108,7 @@ Requirements:
       candidateEmail: meta.email,
       candidatePhone: meta.phone,
       targetRole,
-      resumeFileName: window._matcherLastFileName || 'Pasted Resume',
+      resumeFileName: window._matcherLastFileName || 'Uploaded Resume',
       resumeText: resumeText.slice(0, 4000),
       jdText: jdText.slice(0, 4000),
       matchScore: rawScore,
@@ -5214,6 +5129,17 @@ Requirements:
       document.getElementById('matcherResCandidateTitle').innerText = `${candidateName} — ${targetRole}`;
       document.getElementById('matcherResMeta').innerText = `${record.resumeFileName}${meta.email ? ' • ' + meta.email : ''} • ${formatShortDate(record.createdAt)}`;
       document.getElementById('matcherResScore').innerText = `${rawScore}%`;
+
+      const barsEl = document.getElementById('matcherResScoreBars');
+      if (barsEl) {
+        barsEl.innerHTML = renderScoreBarsHtml([
+          { label: 'Overall Match Score', pct: rawScore, detail: `Status: ${status}` },
+          { label: 'Required Skills Match', pct: skillPct, detail: `${matchedSkills.length} of ${totalTracked} JD skills matched` },
+          { label: 'Experience & Resume Depth', pct: expPct, detail: hasYears ? 'Explicit years of experience detected' : 'No explicit years of experience detected' },
+          { label: 'Role & Domain Alignment', pct: rolePct, detail: `Alignment with ${targetRole}` }
+        ]);
+      }
+
       document.getElementById('matcherResSummary').innerText = summary;
       document.getElementById('matcherResMatchedSkills').innerHTML = matchedSkills.length
         ? matchedSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
