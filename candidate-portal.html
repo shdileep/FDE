@@ -3751,7 +3751,7 @@ Requirements:
           const a = document.createElement('a');
           a.style.display = 'none';
           a.href = url;
-          a.download = `zavran_interview_history_${Date.now()}.csv`;
+          a.download = `shubh_ai_interview_history_${Date.now()}.csv`;
           document.body.appendChild(a);
           a.click();
           window.URL.revokeObjectURL(url);
@@ -3782,7 +3782,7 @@ Requirements:
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.setAttribute("href", url);
-      link.setAttribute("download", `zavran_interview_history_${Date.now()}.csv`);
+      link.setAttribute("download", `shubh_ai_interview_history_${Date.now()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

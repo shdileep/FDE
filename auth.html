@@ -60,7 +60,7 @@
       <div class="flex items-center justify-between gap-3">
         <div>
           <h1 id="authHeading" class="text-xl font-bold tracking-[-0.025em] text-black">Welcome back, Recruiter</h1>
-          <p id="authSubheading" class="text-xs text-[#666666] mt-0.5">Screen resumes in seconds with Clerk</p>
+          <p id="authSubheading" class="text-xs text-[#666666] mt-0.5">Screen resumes in seconds</p>
         </div>
         <div class="inline-flex p-1 rounded-full bg-[#F5F4F2] border border-[#EBE8E4] shrink-0">
           <button id="tabLogin" type="button" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition-all cursor-pointer">
@@ -126,7 +126,7 @@
 
   <!-- Minimal Footer -->
   <footer class="w-full px-6 py-3 text-center text-[11px] text-[#8A8A8A] shrink-0">
-    Secured by Clerk · Candidate Portal <span class="font-medium text-[#666666]">Coming Soon</span>
+    Secured Authentication · Candidate Portal <span class="font-medium text-[#666666]">Coming Soon</span>
   </footer>
 
   <script>
@@ -149,7 +149,7 @@
         tabSignup.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#666666] hover:text-black transition-all cursor-pointer';
         nameWrap.classList.add('hidden');
         heading.textContent = 'Welcome back, Recruiter';
-        subheading.textContent = 'Screen resumes in seconds with Clerk';
+        subheading.textContent = 'Screen resumes in seconds';
         submitText.textContent = 'Log in to Workspace';
       } else {
         tabSignup.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition-all cursor-pointer';
@@ -231,12 +231,12 @@
           document.getElementById('clerkMountWrap').classList.remove('hidden');
           mountClerkComponent();
         } catch (err) {
-          showAuthError('Could not initialize Clerk: ' + (err.message || err));
+          showAuthError('Could not initialize authentication: ' + (err.message || err));
         }
       };
 
       script.onerror = () => {
-        showAuthError('Failed to load Clerk SDK. Check your network connection.');
+        showAuthError('Failed to load authentication SDK. Check your network connection.');
       };
 
       document.head.appendChild(script);
