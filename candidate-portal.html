@@ -658,6 +658,14 @@
 
         <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80" id="matcherResSummary"></p>
 
+        <div class="p-4 rounded-2xl border border-slate-200/90 bg-white space-y-2.5">
+          <div class="text-xs font-headline font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-slate-700">rate_review</span>
+            <span>3-Line Recruiter Feedback</span>
+          </div>
+          <div id="matcherResFeedback" class="space-y-2 text-xs text-slate-700"></div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/70 space-y-2">
             <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
@@ -5100,6 +5108,34 @@ Requirements:
 
     const summary = `${candidateName} scored ${rawScore}% for ${targetRole} (${status}). Matched ${matchedSkills.length} of ${totalTracked} key JD requirements${missingSkills.length ? '; primary gaps: ' + missingSkills.slice(0, 4).join(', ') : '.'}`;
 
+    const topMatchedStr = matchedSkills.length ? matchedSkills.slice(0, 4).join(', ') : 'general background alignment';
+    const topMissingStr = missingSkills.length ? missingSkills.slice(0, 4).join(', ') : '';
+    const nextStepStr = rawScore >= 75
+      ? 'advance directly to the technical screening call using the targeted questions below.'
+      : (rawScore >= 50
+        ? 'probe the missing requirements in a brief screening call before advancing.'
+        : 'hold or explore alternative roles with closer core skill alignment.');
+
+    const feedbackLines = [
+      {
+        tag: 'Strong',
+        badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        text: `${candidateName} shows strong alignment in ${topMatchedStr} (${matchedSkills.length}/${totalTracked} JD skills matched).`
+      },
+      {
+        tag: 'But',
+        badgeCls: missingSkills.length ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        text: missingSkills.length
+          ? `lacks clear evidence for ${topMissingStr} required for ${targetRole}.`
+          : `no major tracked skill gaps were found against the ${targetRole} requirements.`
+      },
+      {
+        tag: 'With',
+        badgeCls: 'bg-slate-100 text-slate-800 border-slate-200',
+        text: `${rawScore}% overall fit (${status}) — ${nextStepStr}`
+      }
+    ];
+
     const record = {
       id: 'SCR-' + Date.now(),
       createdAt: new Date().toISOString(),
@@ -5116,7 +5152,8 @@ Requirements:
       matchedSkills,
       missingSkills,
       questions,
-      summary
+      summary,
+      feedbackLines
     };
 
     const existing = getResumeScreenings();
@@ -5141,6 +5178,15 @@ Requirements:
       }
 
       document.getElementById('matcherResSummary').innerText = summary;
+      const feedbackEl = document.getElementById('matcherResFeedback');
+      if (feedbackEl) {
+        feedbackEl.innerHTML = feedbackLines.map(line => `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold shrink-0 ${line.badgeCls}">${escapeHtml(line.tag)}</span>
+            <span class="leading-relaxed text-slate-700">${escapeHtml(line.text)}</span>
+          </div>
+        `).join('');
+      }
       document.getElementById('matcherResMatchedSkills').innerHTML = matchedSkills.length
         ? matchedSkills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(s)}</span>`).join('')
         : '<span class="text-xs text-slate-400">No direct keyword matches detected</span>';
