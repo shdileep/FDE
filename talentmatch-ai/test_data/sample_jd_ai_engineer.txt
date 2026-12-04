@@ -1,0 +1,19 @@
+Job Title: AI Engineer
+
+Required Skills:
+- 2+ years of experience building AI applications
+- Python
+- Large Language Models
+- RAG
+- OpenAI API
+- FastAPI
+- Pydantic
+
+Preferred Skills:
+- Fine-Tuning
+- Docker
+- PyTorch
+
+Responsibilities:
+- Build grounded LLM and RAG pipelines with structured output validation.
+- Deploy production AI APIs with clear evaluation and fallback handling.

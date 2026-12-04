@@ -1,0 +1,549 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Sign In — Shubh AI</title>
+  <link rel="icon" type="image/png" href="shubh-logo.png">
+  <link rel="shortcut icon" type="image/png" href="shubh-logo.png">
+  <link rel="apple-touch-icon" href="shubh-logo.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .eye-slash { transition: stroke-dashoffset 0.25s ease, transform 0.2s ease, opacity 0.2s ease; }
+    input:focus::placeholder, textarea:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    #auth-tab-pill {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-form-panel {
+      transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-form-hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+    .auth-form-visible {
+      opacity: 1;
+      transform: translateY(0);
+      position: relative;
+    }
+    .auth-photo {
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s ease-out;
+    }
+  </style>
+
+  <!-- Clerk Authentication JS SDK -->
+  <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_aG9seS10ZWFsLTc5MjguY2xlcmsuYWNjb3VudHMuZGV2JA" src="https://holy-teal-7928.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js" type="text/javascript"></script>
+  <script src="/zavran-persistence.js"></script>
+  <script src="/zavran-consent.js" defer></script>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden bg-[#faf9ff] text-slate-900 flex flex-col justify-between selection:bg-slate-900 selection:text-white relative overflow-x-hidden">
+
+  <!-- Top Navigation -->
+  <header class="w-full max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between z-10 shrink-0">
+    <a class="flex items-center gap-2.5 group" href="index.html">
+      <img alt="Shubh AI Logo" class="h-7 w-7 rounded-lg object-contain transition-transform group-hover:scale-105 duration-200" src="shubh-logo.png">
+      <span class="font-extrabold text-base tracking-tight text-slate-900">Shubh AI</span>
+    </a>
+
+    <a href="role-selection.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors">
+      <span class="material-symbols-outlined text-sm">arrow_back</span>
+      <span>Back</span>
+    </a>
+  </header>
+
+  <!-- Main Split Layout Container -->
+  <main class="flex-1 min-h-0 flex items-center justify-center px-4 sm:px-6 py-2 z-10">
+    <div class="w-full max-w-5xl lg:h-full lg:max-h-[580px] mx-auto bg-white/95 rounded-[26px] border border-slate-200/90 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.08)] p-2.5 lg:p-3 grid grid-cols-1 lg:grid-cols-12 overflow-hidden items-stretch gap-5">
+
+      <!-- LEFT SIDE: Smooth-crossfading HD Image + Single Caption -->
+      <div class="lg:col-span-6 flex flex-col min-h-0">
+        <div class="relative w-full h-full min-h-[260px] lg:min-h-0 rounded-[20px] overflow-hidden flex flex-col justify-end p-6 group bg-slate-950 shadow-md">
+          <div class="absolute inset-0 z-0 overflow-hidden">
+            <img id="auth-photo-signin" alt="Candidate in live interview" class="auth-photo object-cover w-full h-full rounded-[20px] absolute inset-0 group-hover:scale-105 opacity-100" src="fav/Focused Work-from-Home Video Interview.png">
+            <img id="auth-photo-signup" alt="Candidate preparing for interview" class="auth-photo object-cover w-full h-full rounded-[20px] absolute inset-0 group-hover:scale-105 opacity-0" src="fav/Cozy Evening Laptop Conversation.png">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+          </div>
+
+          <div class="relative z-10">
+            <h2 id="auth-image-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug drop-shadow-sm">
+              Step back into your prep
+            </h2>
+            <p id="auth-caption" class="text-xs sm:text-sm font-normal text-slate-200/95 tracking-wide leading-relaxed mt-1.5 drop-shadow-sm transition-opacity duration-300">
+              Pick up right where you left off with realistic, voice-first mock interviews.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: Unified Sign In / Sign Up Panel -->
+      <div class="lg:col-span-6 flex flex-col justify-center px-4 sm:px-7 lg:px-8 py-2 sm:py-3 min-h-0">
+
+        <!-- Sliding Pill Toggle -->
+        <div class="relative grid grid-cols-2 p-1 bg-slate-100/90 rounded-xl border border-slate-200/70 mb-4">
+          <div id="auth-tab-pill" class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-white rounded-lg shadow-sm"></div>
+          <button type="button" id="tab-signin" class="relative z-10 py-1.5 text-center text-xs font-semibold rounded-lg text-slate-900 transition-colors duration-200 cursor-pointer">
+            Sign In
+          </button>
+          <button type="button" id="tab-signup" class="relative z-10 py-1.5 text-center text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-colors duration-200 cursor-pointer">
+            Sign Up
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <h1 id="auth-heading" class="text-xl font-bold tracking-tight text-slate-900 transition-opacity duration-200">Welcome back</h1>
+          <p id="auth-subcaption" class="text-xs text-slate-500 mt-0.5 transition-opacity duration-200">Sign in to access your interviews and feedback.</p>
+        </div>
+
+        <!-- Google Social Auth -->
+        <button id="google-btn" type="button" class="w-full flex items-center justify-center gap-3 px-4 py-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 transition-all font-medium text-xs sm:text-sm text-slate-800 shadow-xs hover:border-slate-300 mb-3 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Clean Single-Line Divider -->
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-px bg-slate-200/80 flex-1"></div>
+          <span class="text-xs font-medium text-slate-400 whitespace-nowrap">or with email</span>
+          <div class="h-px bg-slate-200/80 flex-1"></div>
+        </div>
+
+        <div id="status-msg" class="hidden p-2.5 rounded-xl text-xs font-medium text-center mb-3"></div>
+
+        <!-- Animated Forms Wrapper -->
+        <div class="relative">
+          <!-- SIGN IN FORM -->
+          <form id="login-form" class="auth-form-panel auth-form-visible space-y-4">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700 mb-1.5" for="signin-email">Email Address</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-base">mail</span>
+                <input id="signin-email" required class="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="email">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-700" for="signin-password">Password</label>
+                <a href="javascript:void(0)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900 transition-colors">Forgot password?</a>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-base">lock</span>
+                <input id="signin-password" required class="w-full pl-9 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="password">
+                <button type="button" class="pwd-toggle-btn absolute right-3.5 top-3 text-slate-400 hover:text-slate-800 transition-colors focus:outline-none" aria-label="Toggle password visibility">
+                  <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="eye-path" d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle class="eye-pupil transition-all duration-200" cx="12" cy="12" r="3"></circle>
+                    <line class="eye-slash transition-all duration-300 opacity-0 origin-center" x1="3" y1="3" x2="21" y2="21" style="transform: scale(0); stroke-dasharray: 28; stroke-dashoffset: 28;"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm transition-all duration-200 shadow-md flex items-center justify-center gap-2 mt-2 cursor-pointer">
+              <span>Sign In</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+
+            <div class="pt-1 text-center">
+              <p class="text-xs text-slate-500">
+                Don't have an account?
+                <button type="button" id="goto-signup" class="font-bold text-slate-950 hover:underline ml-1 cursor-pointer">Sign Up</button>
+              </p>
+            </div>
+          </form>
+
+          <!-- SIGN UP FORM -->
+          <form id="signup-form" class="auth-form-panel auth-form-hidden space-y-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-700 mb-1" for="signup-fullname">Full Name</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-base">person</span>
+                <input id="signup-fullname" required class="w-full pl-9 pr-3.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="text">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-700 mb-1" for="signup-email">Email Address</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-base">mail</span>
+                <input id="signup-email" required class="w-full pl-9 pr-3.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="email">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-700 mb-1" for="signup-password">Password</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-base">lock</span>
+                <input id="signup-password" required class="w-full pl-9 pr-10 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="password">
+                <button type="button" class="pwd-toggle-btn absolute right-3.5 top-2 text-slate-400 hover:text-slate-800 transition-colors focus:outline-none" aria-label="Toggle password visibility">
+                  <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="eye-path" d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle class="eye-pupil transition-all duration-200" cx="12" cy="12" r="3"></circle>
+                    <line class="eye-slash transition-all duration-300 opacity-0 origin-center" x1="3" y1="3" x2="21" y2="21" style="transform: scale(0); stroke-dasharray: 28; stroke-dashoffset: 28;"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-700 mb-1" for="signup-confirm">Confirm Password</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-base">lock_reset</span>
+                <input id="signup-confirm" required class="w-full pl-9 pr-10 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-colors" type="password">
+                <button type="button" class="pwd-toggle-btn absolute right-3.5 top-2 text-slate-400 hover:text-slate-800 transition-colors focus:outline-none" aria-label="Toggle password visibility">
+                  <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="eye-path" d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle class="eye-pupil transition-all duration-200" cx="12" cy="12" r="3"></circle>
+                    <line class="eye-slash transition-all duration-300 opacity-0 origin-center" x1="3" y1="3" x2="21" y2="21" style="transform: scale(0); stroke-dasharray: 28; stroke-dashoffset: 28;"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm transition-all duration-200 shadow-md flex items-center justify-center gap-2 mt-1 cursor-pointer">
+              <span>Sign Up</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+
+            <div class="pt-0.5 text-center">
+              <p class="text-xs text-slate-500">
+                Already have an account?
+                <button type="button" id="goto-signin" class="font-bold text-slate-950 hover:underline ml-1 cursor-pointer">Sign In</button>
+              </p>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full text-center text-[10px] text-slate-400 py-2 border-t border-slate-200/50 shrink-0">
+    <p>© 2026 Shubh AI Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const INITIAL_MODE = 'signin';
+    const tabPill = document.getElementById('auth-tab-pill');
+    const tabSignin = document.getElementById('tab-signin');
+    const tabSignup = document.getElementById('tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const authHeading = document.getElementById('auth-heading');
+    const authSubcaption = document.getElementById('auth-subcaption');
+    const authImageTitle = document.getElementById('auth-image-title');
+    const authCaption = document.getElementById('auth-caption');
+    const photoSignin = document.getElementById('auth-photo-signin');
+    const photoSignup = document.getElementById('auth-photo-signup');
+    const statusMsg = document.getElementById('status-msg');
+    const googleBtn = document.getElementById('google-btn');
+    const CLERK_PK = "pk_test_aG9seS10ZWFsLTc5MjguY2xlcmsuYWNjb3VudHMuZGV2JA";
+
+    function setAuthMode(mode, updateHistory = true) {
+      statusMsg.classList.add('hidden');
+      if (mode === 'signup') {
+        tabPill.style.transform = 'translateX(100%)';
+        tabSignup.classList.replace('text-slate-500', 'text-slate-900');
+        tabSignin.classList.replace('text-slate-900', 'text-slate-500');
+
+        loginForm.classList.remove('auth-form-visible');
+        loginForm.classList.add('auth-form-hidden');
+        signupForm.classList.remove('auth-form-hidden');
+        signupForm.classList.add('auth-form-visible');
+
+        authHeading.textContent = 'Create an account';
+        if (authSubcaption) authSubcaption.textContent = 'Start practicing in seconds with your free candidate workspace.';
+        if (authImageTitle) authImageTitle.textContent = 'Own your next interview';
+        authCaption.textContent = 'Practice tailored technical and behavioral rounds built around your target role.';
+        photoSignin.style.opacity = '0';
+        photoSignup.style.opacity = '1';
+        document.title = 'Sign Up — Shubh AI';
+        if (updateHistory) {
+          try { history.replaceState(null, '', 'candidate-signup.html'); } catch (e) {}
+        }
+      } else {
+        tabPill.style.transform = 'translateX(0%)';
+        tabSignin.classList.replace('text-slate-500', 'text-slate-900');
+        tabSignup.classList.replace('text-slate-900', 'text-slate-500');
+
+        signupForm.classList.remove('auth-form-visible');
+        signupForm.classList.add('auth-form-hidden');
+        loginForm.classList.remove('auth-form-hidden');
+        loginForm.classList.add('auth-form-visible');
+
+        authHeading.textContent = 'Welcome back';
+        if (authSubcaption) authSubcaption.textContent = 'Sign in to access your interviews and feedback.';
+        if (authImageTitle) authImageTitle.textContent = 'Step back into your prep';
+        authCaption.textContent = 'Pick up right where you left off with realistic, voice-first mock interviews.';
+        photoSignup.style.opacity = '0';
+        photoSignin.style.opacity = '1';
+        document.title = 'Sign In — Shubh AI';
+        if (updateHistory) {
+          try { history.replaceState(null, '', 'candidate-login.html'); } catch (e) {}
+        }
+      }
+    }
+
+    tabSignin.addEventListener('click', () => setAuthMode('signin'));
+    tabSignup.addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('goto-signup').addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('goto-signin').addEventListener('click', () => setAuthMode('signin'));
+    setAuthMode(INITIAL_MODE, false);
+
+    document.querySelectorAll('.pwd-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const container = btn.closest('.relative');
+        const input = container.querySelector('input');
+        const slash = btn.querySelector('.eye-slash');
+        const pupil = btn.querySelector('.eye-pupil');
+        const isPwd = input.type === 'password';
+
+        if (isPwd) {
+          input.type = 'text';
+          slash.style.opacity = '1';
+          slash.style.transform = 'scale(1)';
+          slash.style.strokeDashoffset = '0';
+          pupil.style.opacity = '0.3';
+          btn.classList.add('text-slate-900');
+          btn.classList.remove('text-slate-400');
+        } else {
+          input.type = 'password';
+          slash.style.opacity = '0';
+          slash.style.transform = 'scale(0)';
+          slash.style.strokeDashoffset = '28';
+          pupil.style.opacity = '1';
+          btn.classList.remove('text-slate-900');
+          btn.classList.add('text-slate-400');
+        }
+      });
+    });
+
+    async function getClerkInstance(timeoutMs = 6000) {
+      if (window.Clerk && window.Clerk.loaded) return window.Clerk;
+      const startTime = Date.now();
+      return new Promise((resolve) => {
+        const check = async () => {
+          if (window.Clerk) {
+            try {
+              if (!window.Clerk.loaded) {
+                await window.Clerk.load({ publishableKey: CLERK_PK });
+              }
+              return resolve(window.Clerk);
+            } catch (e) {
+              return resolve(window.Clerk);
+            }
+          }
+          if (Date.now() - startTime > timeoutMs) return resolve(null);
+          setTimeout(check, 100);
+        };
+        check();
+      });
+    }
+
+    async function finalizePortalEntry(foundUser, sessionToken, email, message) {
+      const userId = foundUser.clerk_user_id || foundUser.id;
+      try {
+        const clerk = await getClerkInstance(1000);
+        if (clerk && clerk.user && clerk.signOut) {
+          const clerkEmail = (clerk.user.primaryEmailAddress && clerk.user.primaryEmailAddress.emailAddress) || '';
+          if (clerkEmail.toLowerCase() !== email) {
+            await clerk.signOut();
+          }
+        }
+      } catch (e) {}
+
+      ZavranClient.clearSessionState();
+      ZavranClient.setSessionState(foundUser, sessionToken);
+      await ZavranClient.migrateLegacyBrowserStorage(userId, email);
+
+      statusMsg.className = 'p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-900 border border-emerald-200 block mb-3';
+      statusMsg.innerHTML = `<span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm text-emerald-600">check_circle</span> ${message}</span>`;
+      const rawRedirect = new URLSearchParams(window.location.search).get('redirect') || '';
+      const safeRedirect = (rawRedirect && !rawRedirect.startsWith('//') && !/^https?:/i.test(rawRedirect))
+        ? rawRedirect
+        : 'candidate-portal.html#profile';
+      setTimeout(() => {
+        window.location.href = safeRedirect;
+      }, 450);
+    }
+
+    async function handleSignIn(emailInputVal, passwordInputVal) {
+      let email = (emailInputVal || "").trim().toLowerCase();
+      let password = (passwordInputVal || "").trim();
+
+      if (!email || !password) {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = 'Please enter both email and password.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return finalizePortalEntry(data.user, data.token, email, 'Welcome back! Opening your portal...');
+        }
+        const errData = await res.json().catch(() => ({}));
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = errData.detail || 'Incorrect email or password. Please try again.';
+      } catch (e) {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = 'Unable to sign in. Please retry.';
+      }
+    }
+
+    async function handleSignUp(nameInputVal, emailInputVal, passwordInputVal) {
+      let email = (emailInputVal || "").trim().toLowerCase();
+      let name = (nameInputVal || "").trim();
+      let password = (passwordInputVal || "").trim();
+
+      if (!email || !password) {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = 'Please enter both email and password.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password, name: name || 'Candidate', auth_provider: 'local' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return finalizePortalEntry(data.user, data.token, email, 'Account created! Opening your portal...');
+        }
+        const errData = await res.json().catch(() => ({}));
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = errData.detail || 'Could not create account. Please try again.';
+      } catch (e) {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = 'Unable to create account. Please retry.';
+      }
+    }
+
+    if (googleBtn) {
+      googleBtn.addEventListener('click', async () => {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-medium text-center bg-slate-100 text-slate-800 border border-slate-200 block mb-3';
+        statusMsg.innerHTML = '<span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm animate-spin">refresh</span> Redirecting to Google...</span>';
+
+        try {
+          sessionStorage.setItem('zaveran_oauth_flow', 'login');
+          const clerk = await getClerkInstance();
+          if (!clerk) throw new Error("Authentication service is loading. Please try again.");
+          const redirectUrl = new URL('candidate-portal.html', window.location.href).href.split('#')[0];
+
+          if (typeof clerk.authenticateWithRedirect === 'function') {
+            await clerk.authenticateWithRedirect({ strategy: 'oauth_google', redirectUrl, redirectUrlComplete: redirectUrl });
+            return;
+          }
+          if (clerk.client && clerk.client.signIn && typeof clerk.client.signIn.authenticateWithRedirect === 'function') {
+            await clerk.client.signIn.authenticateWithRedirect({ strategy: 'oauth_google', redirectUrl, redirectUrlComplete: redirectUrl });
+            return;
+          }
+          if (clerk.openSignIn) {
+            clerk.openSignIn({ strategy: 'oauth_google', afterSignInUrl: redirectUrl, afterSignUpUrl: redirectUrl });
+            return;
+          }
+        } catch (err) {
+          statusMsg.className = 'p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700 border border-rose-200 block mb-3';
+          statusMsg.textContent = 'Google Authentication: ' + (err.message || 'Unable to connect.');
+        }
+      });
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emailVal = document.getElementById('signin-email').value.trim();
+      const pwdVal = document.getElementById('signin-password').value.trim();
+      statusMsg.className = 'p-2.5 rounded-xl text-xs font-medium text-center bg-slate-100 text-slate-800 border border-slate-200 block mb-3';
+      statusMsg.innerHTML = '<span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm animate-spin">refresh</span> Signing in...</span>';
+      handleSignIn(emailVal, pwdVal);
+    });
+
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById('signup-fullname').value.trim();
+      const emailVal = document.getElementById('signup-email').value.trim();
+      const pwdVal = document.getElementById('signup-password').value.trim();
+      const confirmVal = document.getElementById('signup-confirm').value.trim();
+
+      if (pwdVal !== confirmVal) {
+        statusMsg.className = 'p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200 block mb-3';
+        statusMsg.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      statusMsg.className = 'p-2.5 rounded-xl text-xs font-medium text-center bg-slate-100 text-slate-800 border border-slate-200 block mb-3';
+      statusMsg.innerHTML = '<span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm animate-spin">refresh</span> Creating account...</span>';
+      handleSignUp(nameVal, emailVal, pwdVal);
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const hasClerkParams = window.location.search.includes('__clerk') || window.location.hash.includes('__clerk');
+        const clerk = await getClerkInstance(hasClerkParams ? 5000 : 2500);
+        if (clerk && clerk.user) {
+          const u = clerk.user;
+          const email = (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) ||
+                        (u.emailAddresses && u.emailAddresses[0] && u.emailAddresses[0].emailAddress) || '';
+          let name = u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || '';
+          if (!name && email) {
+            name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          }
+          const avatarUrl = u.imageUrl || '';
+          const jwt = await ZavranClient.getAuthToken(true);
+
+          const syncRes = await fetch('/api/auth/sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(jwt ? { 'Authorization': `Bearer ${jwt}` } : {})
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              email,
+              name: name || 'Candidate',
+              avatar_url: avatarUrl,
+              auth_provider: 'clerk',
+              clerk_user_id: u.id
+            })
+          });
+          if (syncRes.ok) {
+            const syncData = await syncRes.json();
+            ZavranClient.setSessionState(syncData.user || { id: u.id, clerk_user_id: u.id, name, email, avatar_url: avatarUrl, auth_provider: 'clerk' }, jwt || syncData.token);
+            await ZavranClient.migrateLegacyBrowserStorage(u.id, email);
+          }
+          window.location.replace('candidate-portal.html#profile');
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

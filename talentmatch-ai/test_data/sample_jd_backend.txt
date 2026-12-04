@@ -1,0 +1,18 @@
+Job Title: Senior Backend Engineer
+
+Required Skills:
+- 3+ years of experience in backend software engineering
+- Python
+- FastAPI
+- PostgreSQL
+- Docker
+- REST API
+
+Preferred Skills:
+- AWS
+- Redis
+- Kubernetes
+
+Responsibilities:
+- Design and build scalable backend APIs and microservices.
+- Optimize database queries and maintain CI/CD pipelines.

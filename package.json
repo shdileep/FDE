@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "build": "python -m compileall -q talentmatch-ai",
+    "start": "streamlit run talentmatch-ai/app.py",
+    "test": "pytest talentmatch-ai/tests/test_talentmatch.py -v"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
+  }
+}

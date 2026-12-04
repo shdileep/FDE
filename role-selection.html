@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html class="h-full" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Shubh AI — Select Your Workspace</title>
+  <link rel="icon" type="image/png" href="shubh-logo.png">
+  <link rel="shortcut icon" type="image/png" href="shubh-logo.png">
+  <link rel="apple-touch-icon" href="shubh-logo.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf9ff;
+      color: #0b0f19;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+  <script src="zavran-persistence.js"></script>
+  <script src="/zavran-consent.js" defer></script>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden overflow-y-auto flex flex-col justify-between px-4 sm:px-6 py-3 relative selection:bg-slate-900 selection:text-white">
+
+  <!-- Ambient Background -->
+  <div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[1100px] h-[420px] bg-gradient-to-b from-indigo-100/45 via-purple-50/25 to-transparent blur-3xl opacity-80"></div>
+    <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(#0f172a 1.2px, transparent 1.2px); background-size: 24px 24px;"></div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="w-full max-w-5xl mx-auto px-5 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-xs flex items-center justify-between z-20 shrink-0">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <img alt="Shubh AI Logo" class="h-7 w-7 rounded-lg object-contain transition-transform group-hover:scale-105" src="shubh-logo.png"/>
+      <span class="text-base font-extrabold tracking-tight text-slate-900">Shubh AI</span>
+    </a>
+
+    <div class="flex items-center gap-3">
+      <a id="activeSessionBadge" href="candidate-portal.html" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="activeSessionText">Resume Session</span>
+      </a>
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        <span>Back</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Central Content Stage -->
+  <main class="w-full max-w-5xl mx-auto flex-1 min-h-0 flex flex-col justify-center items-center py-6 lg:py-2 z-10">
+
+    <!-- Hero Intro -->
+    <div class="text-center max-w-xl mx-auto mb-5 sm:mb-6 shrink-0">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 mb-2.5 shadow-2xs">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+        <span>Shubh AI Talent Intelligence Platform</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        Select Your Workspace
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-sm text-slate-500 font-normal leading-normal">
+        Choose whether you are practicing for your next role or evaluating candidates at scale.
+      </p>
+    </div>
+
+    <!-- Dual Role Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full max-w-3xl items-stretch">
+
+      <!-- CARD 1: CANDIDATE PORTAL -->
+      <div class="group relative rounded-2xl overflow-hidden h-[360px] sm:h-[390px] lg:h-[415px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300 border border-white/10">
+        <img alt="Candidate Workspace" class="absolute inset-0 w-full h-full object-cover object-bottom group-hover:scale-105 transition-transform duration-700" src="Corporate Team Walk in Blue Studio.png"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20"></div>
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white">
+            <span class="material-symbols-outlined text-xs">person</span>
+            <span>Candidates</span>
+          </span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight leading-tight text-white">Candidate Portal</h2>
+            <p class="text-xs sm:text-sm text-white/90 leading-relaxed mt-1">
+              Adaptive AI voice &amp; technical interviews tailored to your resume and target role.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <a id="candPrimaryBtn" href="candidate-signup.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-950 hover:bg-slate-100 text-xs font-bold transition shadow-xs">
+              <span class="material-symbols-outlined text-sm">play_arrow</span>
+              <span id="candPrimaryLabel">Get Started</span>
+            </a>
+            <a id="candLoginBtn" href="candidate-login.html" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-xs font-semibold text-white transition">
+              <span>Sign In</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: ENTERPRISE PORTAL (ACTIVE) -->
+      <div class="group relative rounded-2xl overflow-hidden h-[360px] sm:h-[390px] lg:h-[415px] flex flex-col justify-between p-6 text-white shadow-sm hover:shadow-xl transition-all duration-300 border border-white/10">
+        <img alt="Enterprise Hiring Workspace" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" src="Overhead Corporate Interview Meeting.png"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/25"></div>
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/30 backdrop-blur-md border border-indigo-300/30 text-[11px] font-semibold text-white">
+            <span class="material-symbols-outlined text-xs">domain</span>
+            <span>Hiring Teams</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/25 backdrop-blur-md border border-emerald-300/30 text-[11px] font-semibold text-emerald-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Live</span>
+          </span>
+        </div>
+        <div class="relative z-10 flex flex-col gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight leading-tight text-white">Enterprise Portal</h2>
+            <p class="text-xs sm:text-sm text-white/90 leading-relaxed mt-1">
+              Evidence-backed scorecards, candidate pipelines, side-by-side comparisons, and hiring workflows.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <a id="entPrimaryBtn" href="company-login.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-xs">
+              <span class="material-symbols-outlined text-sm">analytics</span>
+              <span id="entPrimaryLabel">Enterprise Sign In</span>
+            </a>
+            <a id="entSignupBtn" href="company-signup.html" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-xs font-semibold text-white transition">
+              <span>Create Workspace</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="w-full text-center text-[11px] text-slate-400 py-1.5 shrink-0">
+    <p>© 2026 Shubh AI Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    (async function checkActiveSession() {
+      try {
+        const fetcher = window.ZavranClient?.apiFetch || fetch;
+        const res = await fetcher('/api/auth/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data.user || data;
+        if (!user || !user.email) return;
+
+        const role = (user.app_role || 'candidate').toLowerCase();
+        const isEnterprise = ['recruiter', 'interviewer', 'admin'].includes(role);
+        const badge = document.getElementById('activeSessionBadge');
+        const badgeText = document.getElementById('activeSessionText');
+        badge.href = isEnterprise ? 'enterprise-workspace.html' : 'candidate-portal.html';
+        badgeText.textContent = `Continue as ${user.name || user.email}`;
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+
+        if (isEnterprise) {
+          document.getElementById('entPrimaryBtn').href = 'enterprise-workspace.html';
+          document.getElementById('entPrimaryLabel').textContent = 'Open Dashboard';
+        } else {
+          document.getElementById('candPrimaryBtn').href = 'candidate-portal.html';
+          document.getElementById('candPrimaryLabel').textContent = 'Open Portal';
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+Job Title: Senior Data Analyst
+
+Required Skills:
+- 2+ years of experience in analytics
+- SQL
+- Tableau
+- Excel
+- Python
+
+Preferred Skills:
+- Power BI
+- ETL
+
+Responsibilities:
+- Build executive dashboards and analyze funnel metrics.

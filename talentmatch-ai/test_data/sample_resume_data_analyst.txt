@@ -1,0 +1,20 @@
+Kabir Verma
+kabir.verma@example.com
+
+Summary
+Data Analyst with 2 years of experience in business reporting and spreadsheet modeling.
+
+Skills
+SQL, Excel, Tableau, Python, Data Visualization
+
+Work Experience
+Data Analyst | RetailMetrics (2023 - Present)
+- Built weekly executive dashboards in Tableau and Microsoft Excel.
+- Wrote SQL queries to aggregate sales funnel metrics.
+
+Projects
+Churn Cohort Dashboard
+- Created an interactive Tableau workbook tracking customer retention across regions.
+
+Education
+B.Sc. in Statistics, 2022

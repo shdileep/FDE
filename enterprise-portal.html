@@ -1,0 +1,855 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shubh AI — Enterprise Talent Intelligence Dashboard</title>
+  <link rel="icon" type="image/png" href="shubh-logo.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            headline: ["Plus Jakarta Sans", "sans-serif"]
+          },
+          colors: {
+            brand: { 50: "#eef2ff", 100: "#e0e7ff", 500: "#6366f1", 600: "#4648d4", 700: "#3730a3", 900: "#1e1b4b" }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="zavran-persistence.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="h-full flex flex-col">
+
+  <!-- Auth / Role Gate Banner -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-8 text-center space-y-4">
+      <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+        <span class="material-symbols-outlined text-2xl">shield_person</span>
+      </div>
+      <h2 id="authGateTitle" class="font-headline text-xl font-bold text-slate-900">Verifying Enterprise Session...</h2>
+      <p id="authGateMessage" class="text-sm text-slate-500">Checking your recruiter workspace credentials and organization permissions.</p>
+      <div id="authGateActions" class="hidden pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="company-login.html" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Enterprise Sign In</a>
+        <a href="candidate-portal.html" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Candidate Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0">
+    <div class="flex items-center gap-4">
+      <button id="mobileMenuBtn" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5">
+        <img src="shubh-logo.png" alt="Shubh AI" class="w-8 h-8 rounded-lg object-cover"/>
+        <div>
+          <div class="font-headline font-bold text-base tracking-tight text-slate-900 leading-none">Shubh AI</div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 mt-0.5">Enterprise Intelligence</div>
+        </div>
+      </a>
+      <span id="orgBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="orgNameText">Loading Workspace...</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="relative hidden md:block w-64">
+        <span class="material-symbols-outlined text-slate-400 text-lg absolute left-3 top-1/2 -translate-y-1/2">search</span>
+        <input id="globalSearchInput" type="text" placeholder="Search candidates, roles, room..."
+          class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"/>
+      </div>
+      <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+        <span class="material-symbols-outlined text-base">download</span>
+        <span class="hidden sm:inline">Export CSV</span>
+      </button>
+      <button onclick="openNewJobModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+        <span class="material-symbols-outlined text-base">add</span>
+        <span>New Role / JD</span>
+      </button>
+      <div class="h-6 w-px bg-slate-200 mx-1"></div>
+      <div class="flex items-center gap-2">
+        <div class="text-right hidden sm:block">
+          <div id="userNameText" class="text-xs font-semibold text-slate-900 leading-tight">Recruiter</div>
+          <div id="userRoleText" class="text-[10px] text-slate-500 uppercase tracking-wider">Enterprise</div>
+        </div>
+        <button onclick="handleLogout()" title="Sign Out" class="p-2 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="flex-1 flex overflow-hidden relative">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-60 bg-white border-r border-slate-200 p-4 justify-between shrink-0 z-20 fixed lg:static inset-y-16 left-0">
+      <nav class="space-y-1">
+        <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">analytics</span>
+          <span>Overview &amp; Funnel</span>
+        </button>
+        <button onclick="switchTab('pipeline')" data-tab="pipeline" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg">groups</span>
+            <span>Candidate Pipeline</span>
+          </span>
+          <span id="navCandidateCount" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">0</span>
+        </button>
+        <button onclick="switchTab('jobs')" data-tab="jobs" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg">work</span>
+            <span>Jobs &amp; Rubrics</span>
+          </span>
+          <span id="navJobCount" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">0</span>
+        </button>
+        <button onclick="switchTab('compare')" data-tab="compare" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg">compare_arrows</span>
+            <span>Compare Candidates</span>
+          </span>
+          <span id="navCompareCount" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">0</span>
+        </button>
+        <button onclick="switchTab('audit')" data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">verified_user</span>
+          <span>Audit &amp; Compliance</span>
+        </button>
+      </nav>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-800">
+          <span class="material-symbols-outlined text-base text-indigo-600">balance</span>
+          <span>Human-in-the-Loop</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          All AI scores cite verbatim transcript evidence. Integrity signals require human review before final decisions.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="font-headline text-2xl font-bold text-slate-900">Talent Intelligence Overview</h1>
+            <p class="text-xs text-slate-500 mt-1">Real-time hiring funnel, evidence-backed score distribution, and role readiness across your organization.</p>
+          </div>
+          <button onclick="refreshAll()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 self-start cursor-pointer">
+            <span class="material-symbols-outlined text-base">refresh</span>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Total Candidates</span>
+              <span class="material-symbols-outlined text-indigo-600 text-xl">groups</span>
+            </div>
+            <div id="kpiTotal" class="font-headline text-3xl font-extrabold text-slate-900 mt-2">0</div>
+            <div id="kpiScheduledSub" class="text-[11px] text-slate-500 mt-1">0 scheduled · 0 active</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Completed Assessments</span>
+              <span class="material-symbols-outlined text-emerald-600 text-xl">task_alt</span>
+            </div>
+            <div id="kpiCompleted" class="font-headline text-3xl font-extrabold text-slate-900 mt-2">0</div>
+            <div id="kpiTerminatedSub" class="text-[11px] text-slate-500 mt-1">0 integrity-terminated</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Average AI Score</span>
+              <span class="material-symbols-outlined text-amber-500 text-xl">speed</span>
+            </div>
+            <div id="kpiAvgScore" class="font-headline text-3xl font-extrabold text-slate-900 mt-2">—</div>
+            <div class="text-[11px] text-slate-500 mt-1">Evidence-linked rubric mean</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Shortlisted &amp; Hired</span>
+              <span class="material-symbols-outlined text-violet-600 text-xl">workspace_premium</span>
+            </div>
+            <div id="kpiHired" class="font-headline text-3xl font-extrabold text-slate-900 mt-2">0</div>
+            <div id="kpiJobsSub" class="text-[11px] text-slate-500 mt-1">0 active job postings</div>
+          </div>
+        </div>
+
+        <!-- Funnel & Score Distribution -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-base font-bold text-slate-900">Hiring Funnel</h2>
+              <span class="text-[11px] text-slate-500 font-medium">Live Pipeline Stages</span>
+            </div>
+            <div id="funnelContainer" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-base font-bold text-slate-900">Score Distribution &amp; Role Readiness</h2>
+              <span class="text-[11px] text-slate-500 font-medium">0–100 Scale</span>
+            </div>
+            <div id="scoreBucketsContainer" class="grid grid-cols-4 gap-2 text-center"></div>
+            <div class="border-t border-slate-100 pt-4">
+              <div class="text-xs font-semibold text-slate-700 mb-2">Top Assessed Roles</div>
+              <div id="roleBreakdownContainer" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CANDIDATE PIPELINE -->
+      <section id="tab-pipeline" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-headline text-2xl font-bold text-slate-900">Candidate Pipeline</h1>
+            <p class="text-xs text-slate-500 mt-1">Inspect evidence-backed interview scorecards, transcripts, and record hiring decisions.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterStatus" onchange="loadCandidates()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700">
+              <option value="all">All Statuses</option>
+              <option value="completed">Completed</option>
+              <option value="in_progress">In Progress</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Hired">Hired</option>
+              <option value="unsuccessful">Terminated</option>
+            </select>
+            <select id="filterMinScore" onchange="loadCandidates()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700">
+              <option value="">Any Score</option>
+              <option value="85">Score 85+</option>
+              <option value="70">Score 70+</option>
+              <option value="50">Score 50+</option>
+            </select>
+            <button id="compareSelectedBtn" onclick="runComparison()" disabled
+              class="px-3.5 py-1.5 rounded-lg bg-indigo-600 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold transition cursor-pointer">
+              Compare Selected (<span id="compareSelectedCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 w-10">Cmp</th>
+                  <th class="py-3 px-4">Candidate</th>
+                  <th class="py-3 px-4">Target Role</th>
+                  <th class="py-3 px-4">Interview Status</th>
+                  <th class="py-3 px-4">AI Score</th>
+                  <th class="py-3 px-4">Integrity</th>
+                  <th class="py-3 px-4">Decision</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="candidateTableBody" class="divide-y divide-slate-100 text-xs">
+                <tr><td colspan="8" class="py-10 text-center text-slate-400">Loading candidates...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: JOBS & RUBRICS -->
+      <section id="tab-jobs" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="font-headline text-2xl font-bold text-slate-900">Job Descriptions &amp; Assessment Templates</h1>
+            <p class="text-xs text-slate-500 mt-1">Manage active roles, required skills, and calibrated passing thresholds.</p>
+          </div>
+          <button onclick="openNewJobModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+            + Create Job Posting
+          </button>
+        </div>
+        <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 4: COMPARE CANDIDATES -->
+      <section id="tab-compare" class="tab-panel hidden space-y-4">
+        <div>
+          <h1 class="font-headline text-2xl font-bold text-slate-900">Side-by-Side Candidate Comparison</h1>
+          <p class="text-xs text-slate-500 mt-1">Select 2–4 candidates from the Candidate Pipeline to compare job-relevant evidence objectively.</p>
+        </div>
+        <div id="compareContainer" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+          No candidates selected yet. Go to <strong>Candidate Pipeline</strong> and check 2–4 candidates to compare.
+        </div>
+      </section>
+
+      <!-- TAB 5: AUDIT & COMPLIANCE -->
+      <section id="tab-audit" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="font-headline text-2xl font-bold text-slate-900">Enterprise Audit &amp; Compliance Trail</h1>
+            <p class="text-xs text-slate-500 mt-1">Immutable record of recruiter views, hiring decisions, and job configuration changes.</p>
+          </div>
+          <button onclick="loadAuditLogs()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer">Refresh Logs</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Timestamp</th>
+                  <th class="py-3 px-4">Action</th>
+                  <th class="py-3 px-4">Actor</th>
+                  <th class="py-3 px-4">Resource</th>
+                  <th class="py-3 px-4">Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Slide-Over Candidate Evidence & Decision Drawer -->
+  <div id="candidateDrawer" class="fixed inset-0 z-40 hidden">
+    <div onclick="closeCandidateDrawer()" class="absolute inset-0 bg-slate-950/40 backdrop-blur-2xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 id="drawerCandidateName" class="font-headline text-lg font-bold text-slate-900">Candidate Scorecard</h2>
+          <p id="drawerCandidateSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeCandidateDrawer()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-6 text-xs"></div>
+
+      <!-- Hiring Decision Footer -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="drawerDecisionSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800">
+            <option value="Shortlisted">Shortlisted</option>
+            <option value="Hired">Hired</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Pending Review">Pending Review</option>
+          </select>
+          <input id="drawerDecisionNotes" type="text" placeholder="Add evidence-based decision notes for team..."
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"/>
+          <button onclick="submitHiringDecision()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            Save Decision
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Job Modal -->
+  <div id="newJobModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-2xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-lg font-bold text-slate-900">Create Job Posting &amp; Rubric</h3>
+        <button onclick="closeNewJobModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Role Title *</label>
+          <input id="jobTitleInput" type="text" placeholder="e.g. Senior Backend Engineer (Python / PostgreSQL)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Department</label>
+            <input id="jobDeptInput" type="text" value="Engineering" class="w-full px-3 py-2 rounded-xl border border-slate-200"/>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Seniority</label>
+            <select id="jobSeniorityInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option>Junior</option>
+              <option selected>Mid-Level</option>
+              <option>Senior</option>
+              <option>Staff / Principal</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Required Skills (comma-separated)</label>
+            <input id="jobSkillsInput" type="text" placeholder="Python, FastAPI, PostgreSQL, Redis"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200"/>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Passing Threshold (0–100)</label>
+            <input id="jobPassScoreInput" type="number" min="0" max="100" value="72" class="w-full px-3 py-2 rounded-xl border border-slate-200"/>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Job Description</label>
+          <textarea id="jobJdInput" rows="4" placeholder="Paste role responsibilities and technical expectations..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeNewJobModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
+        <button onclick="createJobPosting()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Publish Role</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      overview: null,
+      candidates: [],
+      jobs: [],
+      selectedCompare: new Set(),
+      activeInterviewId: null,
+    };
+
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function api(path, opts = {}) {
+      const fetcher = window.ZavranClient?.apiFetch || fetch;
+      const res = await fetcher(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try { const j = await res.json(); detail = j.detail || detail; } catch {}
+        throw new Error(detail);
+      }
+      return res.json();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      if (tab === 'audit') loadAuditLogs();
+    }
+
+    async function initEnterpriseDashboard() {
+      const gate = document.getElementById('authGateOverlay');
+      const title = document.getElementById('authGateTitle');
+      const msg = document.getElementById('authGateMessage');
+      const actions = document.getElementById('authGateActions');
+
+      try {
+        const me = await api('/api/auth/me');
+        const user = me.user || me;
+        document.getElementById('userNameText').textContent = user.name || user.email || 'Recruiter';
+        document.getElementById('userRoleText').textContent = user.app_role || 'recruiter';
+        await refreshAll();
+        gate.classList.add('hidden');
+      } catch (err) {
+        title.textContent = err.message.includes('403') ? 'Enterprise Role Required' : 'Sign In Required';
+        msg.textContent = err.message.includes('403')
+          ? 'Your account is currently a Candidate account. Please sign in with an Enterprise Recruiter or Admin account.'
+          : 'Please sign in to access your Shubh AI Enterprise Workspace.';
+        actions.classList.remove('hidden');
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadOverview(), loadCandidates(), loadJobs()]);
+    }
+
+    async function loadOverview() {
+      const data = await api('/api/enterprise/overview');
+      state.overview = data;
+      const org = data.organization || {};
+      document.getElementById('orgNameText').textContent = org.name || 'Enterprise Workspace';
+
+      const k = data.kpis || {};
+      document.getElementById('kpiTotal').textContent = k.total_candidates ?? 0;
+      document.getElementById('kpiScheduledSub').textContent = `${k.scheduled_interviews ?? 0} scheduled · ${k.active_interviews ?? 0} active`;
+      document.getElementById('kpiCompleted').textContent = k.completed_interviews ?? 0;
+      document.getElementById('kpiTerminatedSub').textContent = `${k.terminated_interviews ?? 0} integrity-terminated`;
+      document.getElementById('kpiAvgScore').textContent = k.avg_score ? `${k.avg_score}%` : '—';
+      document.getElementById('kpiHired').textContent = (k.shortlisted_count ?? 0) + (k.hired_count ?? 0);
+      document.getElementById('kpiJobsSub').textContent = `${k.active_jobs ?? 0} active job postings`;
+
+      const f = data.funnel || {};
+      const maxFunnel = Math.max(1, f.scheduled || 0, f.completed || 0, k.total_candidates || 1);
+      const funnelRows = [
+        ['Scheduled', f.scheduled || 0, 'bg-slate-400'],
+        ['In Progress', f.in_progress || 0, 'bg-amber-500'],
+        ['Completed', f.completed || 0, 'bg-indigo-600'],
+        ['Shortlisted', f.shortlisted || 0, 'bg-violet-600'],
+        ['Hired', f.hired || 0, 'bg-emerald-600'],
+      ];
+      document.getElementById('funnelContainer').innerHTML = funnelRows.map(([label, val, color]) => {
+        const pct = Math.min(100, Math.round((val / maxFunnel) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between font-medium text-slate-700"><span>${label}</span><span>${val}</span></div>
+            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${color} rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const sb = data.score_buckets || {};
+      const buckets = [
+        ['90–100', sb['90_100'] || 0, 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+        ['75–89', sb['75_89'] || 0, 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+        ['60–74', sb['60_74'] || 0, 'bg-amber-50 text-amber-700 border-amber-200'],
+        ['< 60', sb['below_60'] || 0, 'bg-rose-50 text-rose-700 border-rose-200'],
+      ];
+      document.getElementById('scoreBucketsContainer').innerHTML = buckets.map(([lbl, cnt, cls]) => `
+        <div class="rounded-xl border p-3 ${cls}">
+          <div class="text-lg font-extrabold font-headline">${cnt}</div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">${lbl}</div>
+        </div>`).join('');
+
+      const roles = data.role_breakdown || [];
+      document.getElementById('roleBreakdownContainer').innerHTML = roles.length
+        ? roles.map(r => `
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+              <span class="font-medium text-slate-700 truncate pr-3">${escHtml(r.role)}</span>
+              <span class="text-slate-500 shrink-0">${r.count} cand · <strong>${r.avg_score != null ? r.avg_score + '%' : '—'}</strong></span>
+            </div>`).join('')
+        : '<div class="text-slate-400">No role assessments recorded yet.</div>';
+    }
+
+    async function loadCandidates() {
+      const search = document.getElementById('globalSearchInput').value.trim();
+      const status = document.getElementById('filterStatus').value;
+      const minScore = document.getElementById('filterMinScore').value;
+      const params = new URLSearchParams();
+      if (search) params.set('search', search);
+      if (status && status !== 'all') params.set('status', status);
+      if (minScore) params.set('min_score', minScore);
+
+      const data = await api(`/api/enterprise/candidates?${params.toString()}`);
+      state.candidates = data.candidates || [];
+      document.getElementById('navCandidateCount').textContent = state.candidates.length;
+      renderCandidateTable();
+    }
+
+    function renderCandidateTable() {
+      const tbody = document.getElementById('candidateTableBody');
+      if (!state.candidates.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-12 text-center text-slate-400">No candidates match the current filters.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.candidates.map(c => {
+        const iid = c.room_code || c.id;
+        const checked = state.selectedCompare.has(iid) ? 'checked' : '';
+        const scoreBadge = c.score != null
+          ? `<span class="font-bold text-slate-900">${Math.round(c.score)}%</span>`
+          : '<span class="text-slate-400">—</span>';
+        const violBadge = c.violation_count > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">${c.violation_count} flags</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Clean</span>`;
+        const decColor = {
+          Hired: 'bg-emerald-100 text-emerald-800',
+          Shortlisted: 'bg-indigo-100 text-indigo-800',
+          Rejected: 'bg-rose-100 text-rose-800',
+          'On Hold': 'bg-amber-100 text-amber-800',
+        }[c.hiring_decision] || 'bg-slate-100 text-slate-600';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4"><input type="checkbox" ${checked} onchange="toggleCompare('${escHtml(iid)}', this.checked)" class="rounded border-slate-300 text-indigo-600"/></td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${escHtml(c.candidate_name || 'Candidate')}</div>
+              <div class="text-[11px] text-slate-500">${escHtml(c.user_email || iid)}</div>
+            </td>
+            <td class="py-3 px-4 font-medium text-slate-700">${escHtml(c.role || 'General')}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 capitalize">${escHtml(c.status || 'scheduled')}</span></td>
+            <td class="py-3 px-4">${scoreBadge}</td>
+            <td class="py-3 px-4">${violBadge}</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${decColor}">${escHtml(c.hiring_decision || 'Pending Review')}</span></td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openCandidateDrawer('${escHtml(iid)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">
+                Inspect Evidence
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function toggleCompare(iid, isChecked) {
+      if (isChecked) {
+        if (state.selectedCompare.size >= 4) {
+          alert('You can compare up to 4 candidates at a time.');
+          renderCandidateTable();
+          return;
+        }
+        state.selectedCompare.add(iid);
+      } else {
+        state.selectedCompare.delete(iid);
+      }
+      const cnt = state.selectedCompare.size;
+      document.getElementById('compareSelectedCount').textContent = cnt;
+      document.getElementById('navCompareCount').textContent = cnt;
+      document.getElementById('compareSelectedBtn').disabled = cnt < 2;
+    }
+
+    async function runComparison() {
+      const ids = Array.from(state.selectedCompare);
+      if (ids.length < 2) return;
+      const data = await api('/api/enterprise/compare', {
+        method: 'POST',
+        body: JSON.stringify({ interview_ids: ids }),
+      });
+      const list = data.candidates || [];
+      const container = document.getElementById('compareContainer');
+      container.classList.remove('text-center');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-${Math.min(4, list.length)} gap-4 text-left">
+          ${list.map(c => `
+            <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+              <div>
+                <div class="font-headline font-bold text-sm text-slate-900">${escHtml(c.candidate_name)}</div>
+                <div class="text-[11px] text-slate-500">${escHtml(c.role)}</div>
+              </div>
+              <div class="flex items-baseline justify-between border-y border-slate-200 py-2">
+                <span class="text-slate-500">Overall Score</span>
+                <span class="font-headline text-xl font-extrabold text-indigo-600">${c.overall_score != null ? Math.round(c.overall_score) + '%' : '—'}</span>
+              </div>
+              <div class="space-y-1">
+                <div class="font-semibold text-slate-700">Recommendation: ${escHtml(c.recommendation)}</div>
+                <div class="text-slate-600">Decision: <strong>${escHtml(c.hiring_decision)}</strong></div>
+                <div class="text-slate-600">Q&amp;A Turns: ${c.qa_count} · Flags: ${c.violation_count}</div>
+              </div>
+              <div>
+                <div class="font-semibold text-emerald-700 mb-1">Strengths</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-600">${(c.strengths || []).map(s => `<li>${escHtml(s)}</li>`).join('') || '<li>No report yet</li>'}</ul>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      switchTab('compare');
+    }
+
+    async function openCandidateDrawer(iid) {
+      state.activeInterviewId = iid;
+      const drawer = document.getElementById('candidateDrawer');
+      const body = document.getElementById('drawerBody');
+      body.innerHTML = '<div class="py-12 text-center text-slate-400">Loading evidence &amp; transcripts...</div>';
+      drawer.classList.remove('hidden');
+
+      try {
+        const d = await api(`/api/enterprise/candidates/${encodeURIComponent(iid)}`);
+        const iv = d.interview || {};
+        const rep = d.report || {};
+        const qa = d.qa_pairs || [];
+        const events = d.monitoring_events || [];
+        const decs = d.decisions || [];
+
+        document.getElementById('drawerCandidateName').textContent = iv.candidate_name || 'Candidate';
+        document.getElementById('drawerCandidateSub').textContent = `${iv.role || ''} · Room ${iid} · Status: ${iv.status || ''}`;
+        if (decs[0]) {
+          document.getElementById('drawerDecisionSelect').value = decs[0].decision || 'Pending Review';
+          document.getElementById('drawerDecisionNotes').value = decs[0].notes || '';
+        } else {
+          document.getElementById('drawerDecisionSelect').value = 'Shortlisted';
+          document.getElementById('drawerDecisionNotes').value = '';
+        }
+
+        const catScores = rep.category_scores || {};
+        body.innerHTML = `
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50">
+              <div class="text-[10px] uppercase text-slate-500 font-semibold">Overall Score</div>
+              <div class="font-headline text-2xl font-extrabold text-indigo-600 mt-1">${d.report_meta?.overall_score != null ? Math.round(d.report_meta.overall_score) + '%' : '—'}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50">
+              <div class="text-[10px] uppercase text-slate-500 font-semibold">AI Recommendation</div>
+              <div class="font-bold text-slate-900 mt-2">${escHtml(rep.recommendation || iv.recommendation || 'Pending')}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50">
+              <div class="text-[10px] uppercase text-slate-500 font-semibold">Integrity Flags</div>
+              <div class="font-bold text-slate-900 mt-2">${events.length} event(s)</div>
+            </div>
+          </div>
+
+          ${Object.keys(catScores).length ? `
+            <div class="space-y-2">
+              <h3 class="font-headline font-bold text-sm text-slate-900">Competency Breakdown</h3>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.entries(catScores).map(([k, v]) => `
+                  <div class="p-2.5 rounded-xl border border-slate-200">
+                    <div class="flex justify-between mb-1"><span class="capitalize text-slate-600">${escHtml(k.replace(/_/g, ' '))}</span><span class="font-bold">${escHtml(v)}%</span></div>
+                    <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${Math.min(100, Number(v) || 0)}%"></div></div>
+                  </div>`).join('')}
+              </div>
+            </div>` : ''}
+
+          <div class="space-y-2">
+            <h3 class="font-headline font-bold text-sm text-slate-900">Evidence-Backed Q&amp;A Transcript (${qa.length})</h3>
+            ${qa.length ? qa.map((q, idx) => `
+              <div class="rounded-xl border border-slate-200 p-3.5 space-y-2">
+                <div class="flex justify-between gap-2">
+                  <span class="font-semibold text-slate-900">Q${idx + 1}. ${escHtml(q.question_text)}</span>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold">${q.score != null ? Math.round(q.score) + '%' : '—'}</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 text-slate-700"><strong>Answer:</strong> ${escHtml(q.candidate_answer || '(No transcript)')}</div>
+                ${q.scoring_rationale ? `<div class="text-slate-500"><strong>Rationale:</strong> ${escHtml(q.scoring_rationale)}</div>` : ''}
+              </div>`).join('') : '<div class="text-slate-400">No Q&amp;A responses recorded yet.</div>'}
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-headline font-bold text-sm text-slate-900">Proctoring &amp; Integrity Log (Human Review Required)</h3>
+            ${events.length ? events.map(ev => `
+              <div class="flex items-center justify-between p-2.5 rounded-lg border border-amber-200 bg-amber-50/60">
+                <span><strong>${escHtml(ev.signal_type)}</strong> · ${escHtml(ev.details || '')}</span>
+                <span class="text-[11px] font-semibold text-amber-800">conf ${Math.round((ev.confidence || 0) * 100)}%</span>
+              </div>`).join('') : '<div class="text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">No integrity signals recorded.</div>'}
+          </div>`;
+      } catch (err) {
+        body.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700">${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeCandidateDrawer() {
+      document.getElementById('candidateDrawer').classList.add('hidden');
+    }
+
+    async function submitHiringDecision() {
+      if (!state.activeInterviewId) return;
+      const decision = document.getElementById('drawerDecisionSelect').value;
+      const notes = document.getElementById('drawerDecisionNotes').value;
+      await api(`/api/enterprise/candidates/${encodeURIComponent(state.activeInterviewId)}/decision`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, notes }),
+      });
+      await refreshAll();
+      closeCandidateDrawer();
+    }
+
+    async function loadJobs() {
+      const data = await api('/api/enterprise/jobs');
+      state.jobs = data.jobs || [];
+      document.getElementById('navJobCount').textContent = state.jobs.length;
+      const grid = document.getElementById('jobsGrid');
+      if (!state.jobs.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">No job postings created yet. Click <strong>New Role / JD</strong> to add your first assessment template.</div>';
+        return;
+      }
+      grid.innerHTML = state.jobs.map(j => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-headline font-bold text-sm text-slate-900">${escHtml(j.title)}</h3>
+              <p class="text-[11px] text-slate-500">${escHtml(j.department)} · ${escHtml(j.seniority)} · Pass ${j.passing_score}%</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${j.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${escHtml(j.status)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${(j.required_skills || []).map(s => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-medium">${escHtml(s)}</span>`).join('')}
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex justify-end">
+            <button onclick="toggleJobStatus('${escHtml(j.id)}', '${j.status === 'active' ? 'paused' : 'active'}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              ${j.status === 'active' ? 'Pause Role' : 'Activate Role'}
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    function openNewJobModal() { document.getElementById('newJobModal').classList.remove('hidden'); }
+    function closeNewJobModal() { document.getElementById('newJobModal').classList.add('hidden'); }
+
+    async function createJobPosting() {
+      const title = document.getElementById('jobTitleInput').value.trim();
+      if (!title) return alert('Role title is required.');
+      const skills = document.getElementById('jobSkillsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      await api('/api/enterprise/jobs', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          department: document.getElementById('jobDeptInput').value.trim(),
+          seniority: document.getElementById('jobSeniorityInput').value,
+          required_skills: skills,
+          passing_score: Number(document.getElementById('jobPassScoreInput').value || 70),
+          jd_text: document.getElementById('jobJdInput').value.trim(),
+        }),
+      });
+      closeNewJobModal();
+      await Promise.all([loadJobs(), loadOverview()]);
+    }
+
+    async function toggleJobStatus(jobId, status) {
+      await api(`/api/enterprise/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await Promise.all([loadJobs(), loadOverview()]);
+    }
+
+    async function loadAuditLogs() {
+      const data = await api('/api/enterprise/audit-logs?limit=50');
+      const tbody = document.getElementById('auditTableBody');
+      const logs = data.logs || [];
+      tbody.innerHTML = logs.length ? logs.map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 text-slate-500">${escHtml(l.created_at || '')}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-800">${escHtml(l.action)}</td>
+          <td class="py-2.5 px-4 text-slate-600">${escHtml(l.actor_user_id)} (${escHtml(l.actor_role)})</td>
+          <td class="py-2.5 px-4 text-slate-600">${escHtml(l.resource_type)}:${escHtml(l.resource_id)}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">${escHtml(l.outcome)}</span></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400">No audit events recorded yet.</td></tr>';
+    }
+
+    function exportCsv() {
+      window.location.href = '/api/enterprise/export-csv';
+    }
+
+    async function handleLogout() {
+      try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+      localStorage.removeItem('zavran_session_token');
+      window.location.href = 'company-login.html';
+    }
+
+    let searchTimer = null;
+    document.getElementById('globalSearchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        loadCandidates();
+        switchTab('pipeline');
+      }, 250);
+    });
+
+    window.addEventListener('DOMContentLoaded', initEnterpriseDashboard);
+  </script>
+</body>
+</html>

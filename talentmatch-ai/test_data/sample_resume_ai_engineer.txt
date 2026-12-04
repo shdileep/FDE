@@ -1,0 +1,23 @@
+Riya Nair
+riya.nair@example.com
+
+Summary
+AI Engineer with 3 years of experience building LLM workflows, RAG pipelines, and Python backend services.
+
+Skills
+Python, OpenAI API, RAG, LangChain, FastAPI, Docker, Pydantic, Git
+
+Work Experience
+AI Engineer | SynthMind AI (2023 - Present)
+- Built Retrieval-Augmented Generation (RAG) pipelines using Python, OpenAI API, and LangChain.
+- Deployed FastAPI inference services with Pydantic structured output validation and Docker.
+
+Software Engineer | DataPulse (2021 - 2023)
+- Built Python ETL scripts and REST APIs backed by PostgreSQL.
+
+Projects
+DocuQuery Enterprise Search
+- Implemented a RAG assistant with hybrid search and grounded citation checks using Python and OpenAI SDK.
+
+Education
+B.E. in Information Technology, 2021

@@ -1,0 +1,25 @@
+Aarav Mehta
+aarav.mehta@example.com
+
+Summary
+Backend Software Engineer with 4 years of professional experience building high-throughput APIs and distributed services.
+
+Skills
+Python, FastAPI, PostgreSQL, Docker, AWS, Redis, REST API, Git, Pytest, CI/CD
+
+Work Experience
+Senior Backend Engineer | CloudStack Labs (2022 - Present)
+- Built production microservices in Python and FastAPI serving 12M daily requests.
+- Designed PostgreSQL schemas, query optimizations, and Redis caching layers.
+- Containerized services with Docker and deployed on AWS ECS via GitHub Actions CI/CD.
+
+Backend Developer | FinCore Systems (2020 - 2022)
+- Developed RESTful APIs in Python and PostgreSQL for payment reconciliation.
+- Wrote automated integration test suites using Pytest.
+
+Projects
+OrderFlow API Gateway
+- Built an async FastAPI gateway with Pydantic request validation, PostgreSQL persistence, and Docker Compose deployment.
+
+Education
+B.Tech in Computer Science, 2020
