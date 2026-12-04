@@ -605,6 +605,18 @@
 </table>
 </div>
 </div>
+
+<!-- Overall Candidates Analytics (Below Recent Matches Table) -->
+<div id="overallAnalyticsSection" class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h3 class="font-headline font-bold text-base text-slate-950 tracking-tight">Overall Candidates Analytics</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Aggregate breakdown of all screened candidates, matching vs. missing skills, and shortlist outcomes.</p>
+    </div>
+    <span id="overallAnalyticsTotalPill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">0 candidates</span>
+  </div>
+  <div id="overallAnalyticsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+</div>
 </section>
 <!-- ===================================================================== -->
 <!-- TAB 2: INTERVIEW HISTORY SECTION (#view-history) -->
@@ -5614,6 +5626,131 @@ Requirements:
             </td>
           </tr>
         `).join('');
+      }
+    }
+
+    // 2b. Update Overall Candidates Analytics (Below Recent Matches Table)
+    const overallGrid = document.getElementById('overallAnalyticsGrid');
+    const overallPill = document.getElementById('overallAnalyticsTotalPill');
+    if (overallPill) {
+      overallPill.innerText = `${screenings.length} candidate${screenings.length === 1 ? '' : 's'}`;
+    }
+    if (overallGrid) {
+      if (screenings.length === 0) {
+        overallGrid.innerHTML = `
+          <div class="md:col-span-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center text-xs text-slate-500">
+            Screen at least one candidate in <strong>Resume Matcher</strong> to view overall pie charts for shortlist outcomes, matching vs. missing skills, and score tiers.
+          </div>
+        `;
+      } else {
+        const totalCands = screenings.length;
+        const shortCnt = screenings.filter(r => r.status === 'Shortlisted').length;
+        const revCnt = screenings.filter(r => r.status === 'Review Required').length;
+        const rejCnt = screenings.filter(r => r.status === 'Rejected').length;
+
+        const shortPct = Math.round((shortCnt / totalCands) * 100);
+        const revPct = Math.round((revCnt / totalCands) * 100);
+        const rejPct = Math.max(0, 100 - shortPct - revPct);
+
+        const shortDeg = Math.round((shortCnt / totalCands) * 360);
+        const revDeg = Math.round((revCnt / totalCands) * 360);
+
+        const totalMatched = screenings.reduce((acc, r) => acc + (r.matchedSkills || []).length, 0);
+        const totalMissing = screenings.reduce((acc, r) => acc + (r.missingSkills || []).length, 0);
+        const totalSkillPts = totalMatched + totalMissing;
+        const matchedSkillPct = totalSkillPts > 0 ? Math.round((totalMatched / totalSkillPts) * 100) : 0;
+        const missingSkillPct = totalSkillPts > 0 ? 100 - matchedSkillPct : 0;
+        const matchedDeg = totalSkillPts > 0 ? Math.round((totalMatched / totalSkillPts) * 360) : 0;
+
+        const strongTier = screenings.filter(r => (r.matchScore || 0) >= 75).length;
+        const modTier = screenings.filter(r => (r.matchScore || 0) >= 50 && (r.matchScore || 0) < 75).length;
+        const lowTier = screenings.filter(r => (r.matchScore || 0) < 50).length;
+        const strongTierPct = Math.round((strongTier / totalCands) * 100);
+        const modTierPct = Math.round((modTier / totalCands) * 100);
+        const lowTierPct = Math.max(0, 100 - strongTierPct - modTierPct);
+
+        overallGrid.innerHTML = `
+          <!-- Pie 1: Shortlist & Decision Breakdown -->
+          <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl p-5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h4 class="font-headline font-bold text-sm text-slate-950">Shortlist Breakdown</h4>
+              <span class="material-symbols-outlined text-[18px] text-slate-400">pie_chart</span>
+            </div>
+            <div class="flex items-center gap-5">
+              <div class="relative w-24 h-24 rounded-full shrink-0 flex items-center justify-center shadow-inner" style="background: conic-gradient(#10B981 0deg ${shortDeg}deg, #F59E0B ${shortDeg}deg ${shortDeg + revDeg}deg, #F43F5E ${shortDeg + revDeg}deg 360deg);">
+                <div class="w-14 h-14 rounded-full bg-white flex flex-col items-center justify-center shadow-xs">
+                  <span class="font-headline font-bold text-sm text-slate-950">${shortPct}%</span>
+                  <span class="text-[9px] text-slate-400 uppercase">Shortlist</span>
+                </div>
+              </div>
+              <div class="flex-1 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Shortlisted</span>
+                  <span class="font-bold text-slate-950">${shortCnt} (${shortPct}%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Review</span>
+                  <span class="font-bold text-slate-950">${revCnt} (${revPct}%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Rejected</span>
+                  <span class="font-bold text-slate-950">${rejCnt} (${rejPct}%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pie 2: Overall Matching vs Missing Skills -->
+          <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl p-5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h4 class="font-headline font-bold text-sm text-slate-950">Matching vs. Missing Skills</h4>
+              <span class="material-symbols-outlined text-[18px] text-slate-400">donut_large</span>
+            </div>
+            <div class="flex items-center gap-5">
+              <div class="relative w-24 h-24 rounded-full shrink-0 flex items-center justify-center shadow-inner" style="background: conic-gradient(#10B981 0deg ${matchedDeg}deg, #F43F5E ${matchedDeg}deg 360deg);">
+                <div class="w-14 h-14 rounded-full bg-white flex flex-col items-center justify-center shadow-xs">
+                  <span class="font-headline font-bold text-sm text-slate-950">${matchedSkillPct}%</span>
+                  <span class="text-[9px] text-slate-400 uppercase">Matched</span>
+                </div>
+              </div>
+              <div class="flex-1 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Matched Skills</span>
+                  <span class="font-bold text-emerald-700">${totalMatched} (${matchedSkillPct}%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Missing Skills</span>
+                  <span class="font-bold text-rose-700">${totalMissing} (${missingSkillPct}%)</span>
+                </div>
+                <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                  Total evaluated: <strong class="text-slate-800">${totalSkillPts}</strong> skill checkpoints
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Chart 3: All Candidates Score Tiers -->
+          <div class="rounded-2xl border border-white/90 ring-1 ring-slate-200/80 bg-white/95 backdrop-blur-xl p-5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)] space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h4 class="font-headline font-bold text-sm text-slate-950">Candidate Fit Tiers</h4>
+              <span class="material-symbols-outlined text-[18px] text-slate-400">bar_chart</span>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex justify-between"><span class="font-medium text-slate-700">Strong Fit (&ge;75%)</span><span class="font-bold text-emerald-700">${strongTier} (${strongTierPct}%)</span></div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width: ${strongTierPct}%"></div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between"><span class="font-medium text-slate-700">Moderate Fit (50–74%)</span><span class="font-bold text-amber-700">${modTier} (${modTierPct}%)</span></div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width: ${modTierPct}%"></div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between"><span class="font-medium text-slate-700">Low Fit (&lt;50%)</span><span class="font-bold text-rose-700">${lowTier} (${lowTierPct}%)</span></div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width: ${lowTierPct}%"></div></div>
+              </div>
+            </div>
+          </div>
+        `;
       }
     }
 
